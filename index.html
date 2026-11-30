@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Borderless — Daily Geography</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: #0b100e;
+    color: #edf3ee;
+    font-family: Arial, sans-serif;
+  }
+
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 22px 7%;
+    border-bottom: 1px solid #26332b;
+  }
+
+  .logo {
+    font-size: 23px;
+    font-weight: 800;
+    letter-spacing: 3px;
+  }
+
+  .logo span {
+    color: #81d49a;
+  }
+
+  .daily {
+    color: #91a499;
+    font-size: 12px;
+    letter-spacing: 2px;
+  }
+
+  main {
+    max-width: 850px;
+    margin: 55px auto;
+    padding: 0 20px;
+  }
+
+  .eyebrow {
+    color: #82d49a;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    font-size: 12px;
+  }
+
+  h1 {
+    font-size: clamp(34px, 6vw, 58px);
+    margin: 12px 0;
+    letter-spacing: -2px;
+  }
+
+  .subtitle {
+    color: #9eada3;
+    line-height: 1.6;
+  }
+
+  .examples {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin: 35px 0;
+  }
+
+  .country-card {
+    background: #141d18;
+    border: 1px solid #29392e;
+    border-radius: 14px;
+    padding: 20px;
+  }
+
+  .flag {
+    font-size: 36px;
+  }
+
+  .country-name {
+    font-size: 18px;
+    font-weight: bold;
+    margin-top: 10px;
+  }
+
+  .result {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+
+  .yes {
+    color: #8be0a3;
+    background: #193b25;
+  }
+
+  .no {
+    color: #f0a0a0;
+    background: #3a2222;
+  }
+
+  .guess-box {
+    background: #141d18;
+    border: 1px solid #29392e;
+    border-radius: 16px;
+    padding: 25px;
+  }
+
+  input {
+    width: 100%;
+    background: #0b100e;
+    color: white;
+    border: 1px solid #35463a;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 16px;
+    outline: none;
+  }
+
+  input:focus {
+    border-color: #81d49a;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .guess-button {
+    width: 100%;
+    background: #81d49a;
+    color: #102016;
+    margin-top: 12px;
+  }
+
+  .guess-button:hover {
+    background: #a2e6b4;
+  }
+
+  .secondary-button {
+    background: #233329;
+    color: #c5d6c9;
+    margin-top: 18px;
+  }
+
+  #feedback {
+    margin-top: 18px;
+    line-height: 1.5;
+  }
+
+  .history {
+    margin-top: 35px;
+  }
+
+  .history-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+  }
+
+  .history-title h2 {
+    font-size: 18px;
+  }
+
+  #guessHistory {
+    display: grid;
+    gap: 10px;
+  }
+
+  .history-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #141d18;
+    border: 1px solid #29392e;
+    padding: 15px;
+    border-radius: 12px;
+  }
+
+  .history-country {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .history-flag {
+    font-size: 27px;
+  }
+
+  .empty {
+    color: #708177;
+    padding: 20px;
+    text-align: center;
+    border: 1px dashed #29392e;
+    border-radius: 12px;
+  }
+
+  footer {
+    text-align: center;
+    color: #617168;
+    padding: 40px 15px;
+    font-size: 12px;
+  }
+
+  @media (max-width: 550px) {
+    header {
+      padding: 18px 5%;
+    }
+
+    main {
+      margin: 35px auto;
+    }
+
+    .examples {
+      gap: 10px;
+    }
+
+    .country-card {
+      padding: 15px;
+    }
+
+    .guess-box {
+      padding: 18px;
+    }
+  }
+/* WORLD MAP */
+
+.map-section {
+  margin: 35px 0;
+  background: #141d18;
+  border: 1px solid #29392e;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.map-header h2 {
+  margin-top: 0;
+}
+
+#worldMap {
+  height: 480px;
+  width: 100%;
+  background: #0b100e;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.map-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-top: 18px;
+  color: #9eada3;
+  font-size: 12px;
+}
+
+.map-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.yes-dot {
+  background: #55c878;
+}
+
+.no-dot {
+  background: #df7373;
+}
+
+.untouched-dot {
+  background: #34443a;
+}
+
+/* Map hover tooltip */
+
+.country-tooltip {
+  background: #101914;
+  color: #edf3ee;
+  border: 1px solid #81d49a;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-weight: bold;
+  box-shadow: none;
+}
+
+.leaflet-tooltip.country-tooltip::before {
+  display: none;
+}
+
+/* Country hover effect */
+
+.country-shape {
+  transition: fill 0.12s, fill-opacity 0.12s;
+}
+
+@media (max-width: 550px) {
+  #worldMap {
+    height: 330px;
+  }
+
+  .map-section {
+    padding: 12px;
+  }
+}
+.leaflet-interactive:focus {
+    outline: none;
+}
+
+  .answer-builder, .admin-panel { background:#141d18; border:1px solid #29392e; border-radius:16px; padding:22px; margin:28px 0; }
+  .answer-slots { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:18px 0; }
+  .answer-slots select { background:#0b100e; color:#edf3ee; border:1px solid #35463a; border-radius:9px; padding:12px; font:inherit; max-width:100%; }
+  #ruleFeedback { margin-top:14px; min-height:1.5em; line-height:1.5; }
+  .admin-panel { display:none; }
+  .admin-panel.open { display:block; }
+  .admin-panel label { display:block; color:#a9b8ad; margin:14px 0 7px; font-size:13px; }
+  .admin-panel input, .admin-panel select { width:100%; background:#0b100e; color:#edf3ee; border:1px solid #35463a; border-radius:9px; padding:11px; font:inherit; }
+  .admin-actions { display:flex; flex-wrap:wrap; gap:10px; margin:16px 0; }
+  .admin-actions button { background:#26392d; color:#d7e7db; }
+  .admin-actions .publish-btn { background:#81d49a; color:#102016; }
+  .country-checklist { max-height:300px; overflow:auto; border:1px solid #29392e; border-radius:10px; padding:10px; display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:4px; margin-top:10px; }
+  .country-check { display:flex; align-items:center; gap:8px; margin:0 !important; padding:5px; color:#dce8df !important; }
+  .country-check input { width:auto !important; }
+  .country-check.filtered-out { display:none !important; }
+  .puzzle-list { display:grid; gap:8px; margin-top:12px; }
+  .puzzle-row { border:1px solid #2a3a30; background:#0b100e; border-radius:9px; padding:12px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .admin-note { color:#89998f; font-size:12px; line-height:1.5; margin-top:12px; }
+  @media(max-width:550px){ .answer-builder,.admin-panel{padding:16px;} .answer-slots select{width:100%;} }
+
+  .stats-panel { background:#141d18; border:1px solid #29392e; border-radius:16px; padding:18px; margin:22px 0 30px; }
+  .stats-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  .stats-head h2 { margin:4px 0 14px; font-size:18px; }
+  .stats-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(105px,1fr)); gap:10px; }
+  .stat-card { background:#0b100e; border:1px solid #29392e; border-radius:11px; padding:14px 10px; text-align:center; }
+  .stat-card strong { display:block; color:#81d49a; font-size:24px; margin-bottom:5px; }
+  .stat-card span { display:block; color:#91a499; font-size:10px; letter-spacing:1px; line-height:1.4; }
+  .completion-overlay { position:fixed; inset:0; z-index:9999; background:rgba(4,8,6,.82); backdrop-filter:blur(7px); display:flex; align-items:center; justify-content:center; padding:18px; overflow:auto; }
+  .completion-card { width:min(100%,470px); background:#141d18; border:1px solid #355240; border-radius:22px; padding:26px; text-align:center; box-shadow:0 20px 70px rgba(0,0,0,.45); animation:completionPop .24s ease-out; }
+  @keyframes completionPop { from { transform:scale(.96); opacity:0; } to { transform:scale(1); opacity:1; } }
+  .completion-mark { font-size:44px; margin-bottom:8px; }
+  .completion-card h2 { font-size:28px; margin:9px 0; }
+  .completion-metrics { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:20px 0; }
+  .completion-metrics div { background:#0b100e; border:1px solid #29392e; border-radius:12px; padding:15px; }
+  .completion-metrics strong { display:block; font-size:28px; color:#81d49a; }
+  .completion-metrics span { font-size:10px; letter-spacing:1px; color:#91a499; }
+  .completion-pattern { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:15px 0 20px; }
+  .pattern-chip { width:24px; height:24px; border-radius:6px; background:#55c878; }
+  .pattern-chip.no { background:#df7373; }
+  .completion-actions { display:grid; gap:9px; }
+  .completion-actions .guess-button,.completion-actions .secondary-button { width:100%; margin:0; }
+  .completion-actions .secondary-button { background:#26392d; }
+  .text-button { background:transparent; color:#91a499; padding:10px; }
+  @media(max-width:550px){ .completion-card{padding:20px;} .stats-grid{grid-template-columns:repeat(2,1fr);} }
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">BORDERLESS<span>.</span></div>
+  <div class="daily">DAILY GEOGRAPHY</div>
+</header>
+
+<main>
+  <div class="eyebrow" id="dailyEyebrow">Daily puzzle · Prototype</div>
+  <div class="daily-status" id="dailyStatus" style="background:#141d18;border:1px solid #29392e;border-radius:12px;padding:14px 18px;margin:18px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+    <div><strong id="dailyDate">Today's puzzle</strong><div class="admin-note" id="dailyProgressText">Your progress saves on this device.</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span id="dailySolvedBadge" class="result no">NOT SOLVED</span><button id="shareResultBtn" type="button" onclick="shareDailyResult()" style="display:none">SHARE RESULTS</button><button type="button" class="secondary-button" onclick="openPuzzleBrowser()">ALL PUZZLES</button></div>
+  </div>
+
+  <section id="statsPanel" class="stats-panel">
+    <div class="stats-head"><h2>Your Borderless Stats</h2><span class="daily">LOCAL TO THIS DEVICE</span></div>
+    <div class="stats-grid">
+      <div class="stat-card"><strong id="statPlayed">0</strong><span>PUZZLES SOLVED</span></div>
+      <div class="stat-card"><strong id="statWinRate">—</strong><span>COMPLETION RATE</span></div>
+      <div class="stat-card"><strong id="statAvgGuesses">—</strong><span>AVG. GUESSES</span></div>
+      <div class="stat-card"><strong id="statStreak">0</strong><span>CURRENT STREAK</span></div>
+      <div class="stat-card"><strong id="statBestStreak">0</strong><span>BEST STREAK</span></div>
+    </div>
+  </section>
+
+  <h1>Find the hidden rule.</h1>
+
+  <p class="subtitle">
+    Some countries belong. Others don't.<br>
+    Use the clues, test your guesses, and figure out why.
+  </p>
+
+  <h3>Starting clues</h3>
+
+  <div class="examples">
+    <div class="country-card">
+      <div class="flag" id="starterYesFlag"></div>
+      <div class="country-name">Belgium</div>
+      <div class="result yes">YES · IN THE RULE</div>
+    </div>
+
+    <div class="country-card">
+      <div class="flag" id="starterNoFlag"></div>
+      <div class="country-name">Portugal</div>
+      <div class="result no">NO · NOT IN THE RULE</div>
+    </div>
+  </div>
+<div class="map-section">
+  <div class="map-header">
+    <h2>World Map</h2>
+    <p class="subtitle">Click a country to make your guess.</p>
+  </div>
+
+  <div id="worldMap"></div>
+
+  <div class="map-legend">
+    <span><i class="legend-dot yes-dot"></i> YES</span>
+    <span><i class="legend-dot no-dot"></i> NO</span>
+    <span><i class="legend-dot untouched-dot"></i> UNGUESSED</span>
+  </div>
+</div>
+
+  <div class="guess-box">
+    <h2>Test a country</h2>
+    <p class="subtitle">What do you think belongs in today's rule?</p>
+
+    <input
+      id="countryInput"
+      list="countryOptions"
+      placeholder="Type a country name..."
+      autocomplete="off"
+    >
+
+    <datalist id="countryOptions"></datalist>
+
+    <button class="guess-button" onclick="makeGuess()">SUBMIT GUESS</button>
+
+    <div id="feedback"></div>
+  </div>
+
+  <div class="history">
+    <div class="history-title">
+      <h2>Your guesses</h2>
+      <span id="guessCount" class="daily">0 GUESSES</span>
+    </div>
+
+    <div id="guessHistory">
+      <div class="empty">Your guesses will appear here.</div>
+    </div>
+  </div>
+
+  <section class="answer-builder">
+    <h2>What is the rule?</h2>
+    <p class="subtitle">Build your theory using the dropdowns, then check it.</p>
+    <div class="answer-slots">
+      <span>Countries that</span>
+      <select id="answerCondition" aria-label="Rule condition">
+        <option value="">Choose a condition…</option>
+        <option value="border">share a land border with</option>
+        <option value="continent">are located in</option>
+        <option value="landlocked">are landlocked</option>
+        <option value="island">are island countries</option>
+        <option value="flagColor">have a flag containing the color</option>
+        <option value="startsLetter">have a name starting with</option>
+        <option value="containsLetter">have a name containing the letter</option>
+      </select>
+      <select id="answerValue" aria-label="Rule value"><option value="">Choose a value…</option></select>
+      <select id="answerConnector" aria-label="Rule connector"><option value="AND">AND</option><option value="OR">OR</option></select>
+      <span>Countries that</span>
+      <select id="answerCondition2" aria-label="Second rule condition"><option value="">Skip second condition…</option></select>
+      <select id="answerValue2" aria-label="Second rule value"><option value="">Choose a value…</option></select>
+    </div>
+    <button class="guess-button" onclick="checkRuleGuess()">CHECK MY RULE</button>
+    <div id="ruleFeedback" role="status"></div>
+  </section>
+
+
+  <div id="puzzleBrowserOverlay" class="completion-overlay" role="dialog" aria-modal="true" aria-labelledby="puzzleBrowserTitle" style="display:none">
+    <div class="completion-card" style="width:min(100%,650px);text-align:left">
+      <div class="completion-mark">🗺️</div>
+      <div class="eyebrow">PUZZLE ARCHIVE</div>
+      <h2 id="puzzleBrowserTitle">All published puzzles</h2>
+      <p class="subtitle">Choose any published puzzle. Your completion status is saved on this device.</p>
+      <div id="publishedPuzzleBrowser" class="puzzle-list"></div>
+      <div class="completion-actions" style="margin-top:16px"><button class="secondary-button" type="button" onclick="closePuzzleBrowser()">BACK TO GAME</button></div>
+    </div>
+  </div>
+
+
+  <div id="completionOverlay" class="completion-overlay" role="dialog" aria-modal="true" aria-labelledby="completionTitle" style="display:none">
+    <div class="completion-card">
+      <div class="completion-mark">🌍</div>
+      <div class="eyebrow">PUZZLE COMPLETE</div>
+      <h2 id="completionTitle">You cracked the rule!</h2>
+      <p id="completionSummary" class="subtitle">Nice work figuring out today's hidden rule.</p>
+      <div class="completion-metrics"><div><strong id="completionGuesses">0</strong><span>COUNTRY GUESSES</span></div><div><strong id="completionStreak">0</strong><span>DAY STREAK</span></div></div>
+      <div id="completionPattern" class="completion-pattern" aria-label="Guess results"></div>
+      <div class="completion-actions"><button class="guess-button" type="button" onclick="shareDailyResult()">SHARE RESULTS</button><button class="secondary-button" type="button" onclick="goToNextPuzzle()">NEXT PUZZLE</button><button class="text-button" type="button" onclick="closeCompletion()">BACK TO GAME</button></div>
+      <p id="nextPuzzleMessage" class="admin-note"></p>
+    </div>
+  </div>
+
+  <button class="secondary-button" onclick="toggleAdminPanel()">PUZZLE ADMIN</button>
+  <section id="adminPanel" class="admin-panel">
+    <h2>🔐 Puzzle Creator</h2>
+    <div id="adminLogin">
+      <label for="adminPassword">Creator password</label>
+      <input id="adminPassword" type="password" placeholder="Enter creator password" autocomplete="off">
+      <button class="secondary-button" onclick="unlockAdmin()">UNLOCK</button>
+      <p class="admin-note">Prototype password: <strong>borderless-admin</strong>. This is not secure for a public website.</p>
+    </div>
+    <div id="adminWorkspace" hidden>
+      <label for="puzzleNumber">Puzzle number</label><input id="puzzleNumber" type="number" min="1" value="1">
+      <label for="creatorCondition">Rule condition</label>
+      <select id="creatorCondition"></select>
+      <label for="creatorValue">Rule value</label><select id="creatorValue"></select>
+      <label for="creatorConnector">Logic between rules</label><select id="creatorConnector"><option value="AND">AND</option><option value="OR">OR</option></select>
+      <label for="creatorCondition2">Second condition (optional)</label><select id="creatorCondition2"></select>
+      <label for="creatorValue2">Second condition value</label><select id="creatorValue2"></select>
+      <label for="starterYesCountry">Starter YES</label><select id="starterYesCountry"></select>
+      <label for="starterNoCountry">Starter NO</label><select id="starterNoCountry"></select>
+      <label for="countrySearch">Find countries for the YES list</label><input id="countrySearch" type="search" placeholder="Filter country names…">
+      <p class="admin-note">Select each YES country independently using its checkbox.</p>
+      <div class="admin-actions"><button type="button" onclick="clearYesCountries()">CLEAR ALL COUNTRIES</button></div>
+      <div id="yesCountryCheckboxes" class="country-checklist"></div>
+      <div class="admin-actions"><button type="button" onclick="savePuzzleDraft()">SAVE DRAFT</button><button class="publish-btn" onclick="publishPuzzle()">PUBLISH PUZZLE</button><button onclick="lockAdmin()">LOCK</button></div>
+      <div id="adminMessage" class="admin-message"></div>
+      <h3>Saved puzzles</h3><div id="puzzleList" class="puzzle-list"></div>
+      <p class="admin-note">Puzzles are saved in local storage on this browser/device. Publishing resets the current game.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  BORDERLESS · A WORLD OF HIDDEN RULES
+</footer>
+
+
+<script>
+  // ==========================================
+  // BORDERLESS — MASTER COUNTRY DATABASE
+  // ==========================================
+
+  const countryData = `
+Afghanistan|AF
+Albania|AL
+Algeria|DZ
+Andorra|AD
+Angola|AO
+Antigua and Barbuda|AG
+Argentina|AR
+Armenia|AM
+Australia|AU
+Austria|AT
+Azerbaijan|AZ
+Bahamas|BS
+Bahrain|BH
+Bangladesh|BD
+Barbados|BB
+Belarus|BY
+Belgium|BE
+Belize|BZ
+Benin|BJ
+Bhutan|BT
+Bolivia|BO
+Bosnia and Herzegovina|BA
+Botswana|BW
+Brazil|BR
+Brunei|BN
+Bulgaria|BG
+Burkina Faso|BF
+Burundi|BI
+Cabo Verde|CV
+Cambodia|KH
+Cameroon|CM
+Canada|CA
+Central African Republic|CF
+Chad|TD
+Chile|CL
+China|CN
+Colombia|CO
+Comoros|KM
+Congo|CG
+Costa Rica|CR
+Croatia|HR
+Cuba|CU
+Cyprus|CY
+Czechia|CZ
+Democratic Republic of the Congo|CD
+Denmark|DK
+Djibouti|DJ
+Dominica|DM
+Dominican Republic|DO
+Ecuador|EC
+Egypt|EG
+El Salvador|SV
+Equatorial Guinea|GQ
+Eritrea|ER
+Estonia|EE
+Eswatini|SZ
+Ethiopia|ET
+Fiji|FJ
+Finland|FI
+France|FR
+Gabon|GA
+Gambia|GM
+Georgia|GE
+Germany|DE
+Ghana|GH
+Greece|GR
+Grenada|GD
+Guatemala|GT
+Guinea|GN
+Guinea-Bissau|GW
+Guyana|GY
+Haiti|HT
+Honduras|HN
+Hungary|HU
+Iceland|IS
+India|IN
+Indonesia|ID
+Iran|IR
+Iraq|IQ
+Ireland|IE
+Israel|IL
+Italy|IT
+Jamaica|JM
+Japan|JP
+Jordan|JO
+Kazakhstan|KZ
+Kenya|KE
+Kiribati|KI
+Kuwait|KW
+Kyrgyzstan|KG
+Laos|LA
+Latvia|LV
+Lebanon|LB
+Lesotho|LS
+Liberia|LR
+Libya|LY
+Liechtenstein|LI
+Lithuania|LT
+Luxembourg|LU
+Madagascar|MG
+Malawi|MW
+Malaysia|MY
+Maldives|MV
+Mali|ML
+Malta|MT
+Marshall Islands|MH
+Mauritania|MR
+Mauritius|MU
+Mexico|MX
+Micronesia|FM
+Moldova|MD
+Monaco|MC
+Mongolia|MN
+Montenegro|ME
+Morocco|MA
+Mozambique|MZ
+Myanmar|MM
+Namibia|NA
+Nauru|NR
+Nepal|NP
+Netherlands|NL
+New Zealand|NZ
+Nicaragua|NI
+Niger|NE
+Nigeria|NG
+North Korea|KP
+North Macedonia|MK
+Norway|NO
+Oman|OM
+Pakistan|PK
+Palau|PW
+Palestine|PS
+Panama|PA
+Papua New Guinea|PG
+Paraguay|PY
+Peru|PE
+Philippines|PH
+Poland|PL
+Portugal|PT
+Qatar|QA
+Romania|RO
+Russia|RU
+Rwanda|RW
+Saint Kitts and Nevis|KN
+Saint Lucia|LC
+Saint Vincent and the Grenadines|VC
+Samoa|WS
+San Marino|SM
+Sao Tome and Principe|ST
+Saudi Arabia|SA
+Senegal|SN
+Serbia|RS
+Seychelles|SC
+Sierra Leone|SL
+Singapore|SG
+Slovakia|SK
+Slovenia|SI
+Solomon Islands|SB
+Somalia|SO
+South Africa|ZA
+South Korea|KR
+South Sudan|SS
+Spain|ES
+Sri Lanka|LK
+Sudan|SD
+Suriname|SR
+Sweden|SE
+Switzerland|CH
+Syria|SY
+Tajikistan|TJ
+Tanzania|TZ
+Thailand|TH
+Timor-Leste|TL
+Togo|TG
+Tonga|TO
+Trinidad and Tobago|TT
+Tunisia|TN
+Turkey|TR
+Turkmenistan|TM
+Tuvalu|TV
+Uganda|UG
+Ukraine|UA
+United Arab Emirates|AE
+United Kingdom|GB
+United States|US
+Uruguay|UY
+Uzbekistan|UZ
+Vanuatu|VU
+Vatican City|VA
+Venezuela|VE
+Vietnam|VN
+Yemen|YE
+Zambia|ZM
+Zimbabwe|ZW
+Kosovo|XK
+Taiwan|TW
+  `;
+
+  // Turn the list into structured country objects.
+  const parsedCountries = countryData.trim().split("\n").map(line => {
+    const [name, code] = line.trim().split("|");
+
+    return {
+      name,
+      code,
+      flag: code.toUpperCase().replace(/./g, letter =>
+        String.fromCodePoint(127397 + letter.charCodeAt(0))
+      )
+    };
+  });
+  // Deduplicate the country data by name so selectors and checklists never show repeated entries.
+  const countries = Array.from(new Map(parsedCountries.map(country => [country.name, country])).values());
+
+  // ==========================================
+  // GAME SETUP
+  // ==========================================
+
+  let guessedCountries = new Set([
+    "Belgium",
+    "Portugal"
+  ]);
+
+  // Today's sample rule:
+  // Countries that share a land border with Luxembourg.
+  let yesCountries = new Set([
+    "Belgium",
+    "France",
+    "Germany"
+  ]);
+
+  // ==========================================
+  // LOAD COUNTRY OPTIONS
+  // ==========================================
+
+  const datalist = document.getElementById("countryOptions");
+
+  countries.forEach(country => {
+    const option = document.createElement("option");
+    option.value = country.name;
+    datalist.appendChild(option);
+  });
+
+  // setupAnswerBuilder is initialized after RULE_OPTIONS is declared.
+
+  // Show the starter flags.
+  document.getElementById("starterYesFlag").textContent =
+    countries.find(country => country.code === "BE").flag;
+
+  document.getElementById("starterNoFlag").textContent =
+    countries.find(country => country.code === "PT").flag;
+
+  // ==========================================
+  // MAKE A GUESS
+  // ==========================================
+
+  function makeGuess() {
+    const input = document.getElementById("countryInput");
+    const feedback = document.getElementById("feedback");
+    const countryName = input.value.trim();
+
+    const country = countries.find(country =>
+      country.name.toLowerCase() === countryName.toLowerCase()
+    );
+
+    if (!country) {
+      feedback.textContent = "Please enter a country from the list.";
+      feedback.style.color = "#f0a0a0";
+      return;
+    }
+
+    if (guessedCountries.has(country.name)) {
+      feedback.textContent = "You've already guessed that country!";
+      feedback.style.color = "#f0a0a0";
+      return;
+    }
+
+    guessedCountries.add(country.name);
+
+    const isYes = yesCountries.has(country.name);
+    recordDailyGuess(country.name);
+const mapLayer = mapCountryLayers[country.name];
+
+if (mapLayer) {
+    mapLayer.setStyle({
+        fillColor: isYes ? '#55c878' : '#df7373',
+        fillOpacity: 0.95,
+        color: '#718477',
+        weight: 0.8
+    });
+}
+
+    feedback.innerHTML = isYes
+      ? `<span style="color:#8be0a3">✓ ${country.name} belongs in the rule!</span>`
+      : `<span style="color:#f0a0a0">✗ ${country.name} does not belong in the rule.</span>`;
+
+    addToHistory(country, isYes);
+
+    input.value = "";
+  }
+
+  // ==========================================
+  // GUESS HISTORY
+  // ==========================================
+
+  function addToHistory(country, isYes) {
+    const history = document.getElementById("guessHistory");
+
+    const empty = history.querySelector(".empty");
+    if (empty) empty.remove();
+
+    const item = document.createElement("div");
+    item.className = "history-item";
+
+    item.innerHTML = `
+      <div class="history-country">
+        <span class="history-flag">${country.flag}</span>
+        <span>${country.name}</span>
+      </div>
+      <span class="result ${isYes ? "yes" : "no"}">
+        ${isYes ? "YES" : "NO"}
+      </span>
+    `;
+
+    history.prepend(item);
+
+    const count = history.querySelectorAll(".history-item").length;
+
+    document.getElementById("guessCount").textContent =
+      count + (count === 1 ? " GUESS" : " GUESSES");
+  }
+
+  // ==========================================
+  // REVEAL THE RULE
+  // ==========================================
+
+  // Rule templates used by both the answer builder and creator.
+  const RULE_OPTIONS = [
+    {key:"border", label:"share a land border with", values:()=>countries.map(c=>c.name)},
+    {key:"continent", label:"are located in", values:()=>["Africa","Asia","Europe","North America","South America","Oceania"]},
+    {key:"landlocked", label:"are landlocked", values:()=>[""]},
+    {key:"island", label:"are island countries", values:()=>[""]},
+    {key:"flagColor", label:"have a flag containing the color", values:()=>["red","blue","green","yellow","black","white","orange"]},
+    {key:"startsLetter", label:"have a name starting with", values:()=>Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ")},
+    {key:"containsLetter", label:"have a name containing the letter", values:()=>Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ")}
+  ];
+  const defaultRule = {type:"border", value:"Luxembourg", connector:"AND", secondType:"", secondValue:""};
+  let activeRule = {...defaultRule};
+  let activePuzzle = {number:1, rule:defaultRule, yesCountries:["Belgium","France","Germany"], starterYes:"Belgium", starterNo:"Portugal"};
+  const PUZZLE_STORAGE_KEY = "borderless_puzzles_v2";
+  const ADMIN_PASSWORD = "borderless-admin";
+  let adminUnlocked = false;
+  let savedPuzzles = [];
+  try { savedPuzzles = JSON.parse(localStorage.getItem(PUZZLE_STORAGE_KEY) || "[]"); } catch(e) { savedPuzzles=[]; }
+  const DAILY_PROGRESS_KEY = "borderless_daily_progress_v1";
+  const DAILY_DATE = new Date().toLocaleDateString("en-CA");
+  const STATS_KEY = "borderless_stats_v1";
+  let stats = {solved:0,attempted:0,totalGuesses:0,currentStreak:0,bestStreak:0,lastSolvedDate:null,solvedDates:[]};
+  try { stats = {...stats,...JSON.parse(localStorage.getItem(STATS_KEY) || "{}")} } catch(e) {}
+  let dailyProgress = {};
+  try { dailyProgress = JSON.parse(localStorage.getItem(DAILY_PROGRESS_KEY) || "{}"); } catch(e) { dailyProgress = {}; }
+  function saveStats(){ try { localStorage.setItem(STATS_KEY,JSON.stringify(stats)); } catch(e) { console.warn("Stats save failed",e); } }
+  function dateShift(dateStr,days){const d=new Date(dateStr+"T12:00:00");d.setDate(d.getDate()+days);return d.toLocaleDateString("en-CA");}
+  function updateStatsUI(){
+    const el=(id)=>document.getElementById(id);
+    el("statPlayed").textContent=stats.solved||0;
+    el("statWinRate").textContent=stats.attempted?Math.round((stats.solved/stats.attempted)*100)+"%":"—";
+    el("statAvgGuesses").textContent=stats.solved?(stats.totalGuesses/stats.solved).toFixed(1):"—";
+    el("statStreak").textContent=stats.currentStreak||0;el("statBestStreak").textContent=stats.bestStreak||0;
+  }
+  function updateStatsOnSolve(entry){
+    if(entry.statsRecorded)return;
+    stats.solved=(stats.solved||0)+1;stats.attempted=stats.attempted||0;if(!entry.statsAttemptRecorded){stats.attempted+=1;entry.statsAttemptRecorded=true;}stats.totalGuesses=(stats.totalGuesses||0)+entry.guesses.length;
+    if(stats.lastSolvedDate===DAILY_DATE){ /* multiple puzzles solved on the same date don't increase the streak */ }
+    else if(stats.lastSolvedDate===dateShift(DAILY_DATE,-1)){stats.currentStreak=(stats.currentStreak||0)+1;}
+    else stats.currentStreak=1;
+    stats.bestStreak=Math.max(stats.bestStreak||0,stats.currentStreak||0);stats.lastSolvedDate=DAILY_DATE;
+    stats.solvedDates=Array.isArray(stats.solvedDates)?stats.solvedDates:[];if(!stats.solvedDates.includes(DAILY_DATE))stats.solvedDates.push(DAILY_DATE);
+    entry.statsRecorded=true;saveStats();saveDailyProgress();updateStatsUI();
+  }
+  function dailyEntry(){
+    const id = String(activePuzzle.number || 1) + "_" + DAILY_DATE;
+    if(!dailyProgress[id]) dailyProgress[id] = {date:DAILY_DATE, puzzle:Number(activePuzzle.number||1), guesses:[], solved:false, solvedAt:null};
+    return dailyProgress[id];
+  }
+  function saveDailyProgress(){
+    try { localStorage.setItem(DAILY_PROGRESS_KEY, JSON.stringify(dailyProgress)); } catch(e) { console.warn("Daily progress save failed",e); }
+  }
+  function updateDailyStatus(){
+    const entry=dailyEntry();
+    const dateEl=document.getElementById("dailyDate");
+    if(dateEl) dateEl.textContent=new Date(DAILY_DATE+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})+" · Puzzle #"+String(activePuzzle.number||1).padStart(3,"0");
+    const text=document.getElementById("dailyProgressText");
+    if(text) text.textContent=entry.solved?`Solved in ${entry.guesses.length} country guesses · Progress saved on this device.`:`${entry.guesses.length} country guesses · Progress saves on this device.`;
+    const badge=document.getElementById("dailySolvedBadge"),share=document.getElementById("shareResultBtn");
+    if(badge){badge.textContent=entry.solved?"SOLVED":"NOT SOLVED";badge.className="result "+(entry.solved?"yes":"no");}
+    if(share) share.style.display=entry.solved?"inline-block":"none";
+  }
+  function recordDailyGuess(countryName){
+    const entry=dailyEntry();
+    if(!entry.statsAttemptRecorded){stats.attempted=(stats.attempted||0)+1;entry.statsAttemptRecorded=true;saveStats();updateStatsUI();}
+    if(!entry.guesses.includes(countryName)) entry.guesses.push(countryName);
+    saveDailyProgress(); updateDailyStatus();
+  }
+  function completeDailyPuzzle(){
+    const entry=dailyEntry();
+    if(!entry.solved){entry.solved=true;entry.solvedAt=new Date().toISOString();updateStatsOnSolve(entry);saveDailyProgress();}
+    updateDailyStatus();showCompletion(entry);
+  }
+  function showCompletion(entry){
+    document.getElementById("completionGuesses").textContent=entry.guesses.length;
+    document.getElementById("completionStreak").textContent=stats.currentStreak||0;
+    document.getElementById("completionSummary").textContent=`Borderless #${String(activePuzzle.number||1).padStart(3,"0")} solved. You found the hidden rule!`;
+    const pattern=document.getElementById("completionPattern");pattern.innerHTML="";
+    entry.guesses.forEach(name=>{const chip=document.createElement("span");chip.className="pattern-chip"+(yesCountries.has(name)?"":" no");chip.title=name+": "+(yesCountries.has(name)?"YES":"NO");pattern.appendChild(chip);});
+    document.getElementById("nextPuzzleMessage").textContent="";document.getElementById("completionOverlay").style.display="flex";
+  }
+  function closeCompletion(){document.getElementById("completionOverlay").style.display="none";}
+  function puzzleWasSolved(number){
+    return Object.values(dailyProgress).some(entry=>Number(entry.puzzle)===Number(number)&&entry.solved===true);
+  }
+  function openPuzzleBrowser(){
+    const overlay=document.getElementById("puzzleBrowserOverlay"),list=document.getElementById("publishedPuzzleBrowser");
+    list.innerHTML="";
+    const published=savedPuzzles.filter(p=>String(p.status||"").toLowerCase()==="published").sort((a,b)=>Number(a.number)-Number(b.number));
+    if(!published.length){list.textContent="No published puzzles are available in this local puzzle set yet.";}
+    published.forEach(p=>{
+      const solved=puzzleWasSolved(p.number),row=document.createElement("div");row.className="puzzle-row";
+      const info=document.createElement("div");info.style.flex="1";
+      const title=document.createElement("strong");title.textContent=`Puzzle #${String(p.number).padStart(3,"0")}`;
+      const detail=document.createElement("div");detail.className="admin-note";detail.textContent=ruleLabel(p.rule);
+      const status=document.createElement("div");status.className="result "+(solved?"yes":"no");status.style.marginTop="7px";status.textContent=solved?"COMPLETED":"NOT COMPLETED";
+      info.append(title,detail,status);
+      const play=document.createElement("button");play.className="secondary-button";play.textContent=Number(p.number)===Number(activePuzzle.number)?"CURRENT":"PLAY";
+      play.onclick=()=>{activatePuzzle(p);closePuzzleBrowser();document.getElementById("dailyEyebrow").textContent=`Daily puzzle · #${String(p.number).padStart(3,"0")}`;window.scrollTo({top:0,behavior:"smooth"});};
+      row.append(info,play);list.append(row);
+    });
+    overlay.style.display="flex";
+  }
+  function closePuzzleBrowser(){document.getElementById("puzzleBrowserOverlay").style.display="none";}
+  function goToNextPuzzle(){
+    const nextNumber=Number(activePuzzle.number||1)+1;
+    const next=savedPuzzles.find(p=>Number(p.number)===nextNumber&&String(p.status||"").toLowerCase()==="published");
+    if(!next){document.getElementById("nextPuzzleMessage").textContent=`Puzzle #${String(nextNumber).padStart(3,"0")} isn't available in this local puzzle set yet.`;return;}
+    closeCompletion();activatePuzzle(next);document.getElementById("dailyEyebrow").textContent=`Daily puzzle · #${String(next.number).padStart(3,"0")}`;document.getElementById("dailyProgressText").textContent="New puzzle loaded. Progress saves on this device.";
+    document.getElementById("nextPuzzleMessage").textContent="";window.scrollTo({top:0,behavior:"smooth"});
+  }
+  function restoreDailySession(){
+    const entry=dailyEntry();
+    const history=document.getElementById("guessHistory");
+    history.innerHTML="";
+    const starterYes=countries.find(c=>c.name===activePuzzle.starterYes);
+    const starterNo=countries.find(c=>c.name===activePuzzle.starterNo);
+    if(starterYes)addToHistory(starterYes,true);
+    if(starterNo)addToHistory(starterNo,false);
+    entry.guesses.forEach(name=>{
+      const country=countries.find(c=>c.name===name);
+      if(country && !guessedCountries.has(name)){
+        guessedCountries.add(name);
+        addToHistory(country,yesCountries.has(name));
+      }
+    });
+    recolorMap();
+    updateDailyStatus();updateStatsUI();
+    if(entry.solved)showCompletion(entry);
+  }
+  function shareDailyResult(){
+    const entry=dailyEntry(); if(!entry.solved)return;
+    const tiles=entry.guesses.map(name=>yesCountries.has(name)?"🟩":"🟥").join("");
+    const text=`Borderless #${String(activePuzzle.number||1).padStart(3,"0")} · ${DAILY_DATE}\n🌍 Solved in ${entry.guesses.length} country guesses!\n${tiles}\nCan you figure out the hidden rule?`;
+    if(navigator.clipboard && navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>{document.getElementById("dailyProgressText").textContent="Results copied! Share them with friends.";}).catch(()=>prompt("Copy your Borderless results:",text));}
+    else prompt("Copy your Borderless results:",text);
+  }
+
+  function ruleLabel(rule){
+    const option=RULE_OPTIONS.find(o=>o.key===rule.type);
+    return option ? `Countries that ${option.label}${rule.value && !rule.value.startsWith("(") ? " "+rule.value : ""}` : "Rule not set";
+  }
+  function fillRuleValue(select, type, currentValue=""){
+    select.innerHTML="";
+    const option=RULE_OPTIONS.find(o=>o.key===type);
+    if(!option) return;
+    option.values().forEach(v=>select.add(new Option(v === "" ? "(no extra value)" : v,v)));
+    if(currentValue && Array.from(select.options).some(o=>o.value===currentValue)) select.value=currentValue;
+  }
+  function ruleMatches(ruleA,ruleB){
+    const parts = rule => {
+      const list = [{type:rule.type||"", value:String(rule.value||"")}];
+      if(rule.secondType) list.push({type:rule.secondType, value:String(rule.secondValue||"")});
+      return list.sort((a,b)=>`${a.type}|${a.value}`.localeCompare(`${b.type}|${b.value}`));
+    };
+    const a=parts(ruleA), b=parts(ruleB);
+    const connectorA=a.length===2?(ruleA.connector||"AND"):"AND";
+    const connectorB=b.length===2?(ruleB.connector||"AND"):"AND";
+    return a.length===b.length && connectorA===connectorB && a.every((part,i)=>part.type===b[i].type && part.value===b[i].value);
+  }
+  function toggleAdminPanel(){document.getElementById("adminPanel").classList.toggle("open");}
+  function unlockAdmin(){
+    if(document.getElementById("adminPassword").value===ADMIN_PASSWORD){
+      adminUnlocked=true; document.getElementById("adminLogin").hidden=true; document.getElementById("adminWorkspace").hidden=false;
+      populateAdminEditor(); renderPuzzleList(); showAdminMessage("Creator unlocked.");
+    } else showAdminMessage("Incorrect password.");
+  }
+  function lockAdmin(){adminUnlocked=false;document.getElementById("adminLogin").hidden=false;document.getElementById("adminWorkspace").hidden=true;document.getElementById("adminPassword").value="";}
+  function showAdminMessage(msg){const el=document.getElementById("adminMessage");if(el)el.textContent=msg;}
+  function populateAdminEditor(){
+    const condition=document.getElementById("creatorCondition"), val=document.getElementById("creatorValue");
+    const condition2=document.getElementById("creatorCondition2"), val2=document.getElementById("creatorValue2");
+    [condition,condition2].forEach(sel=>{sel.innerHTML="";sel.add(new Option("(skip second condition)",""));RULE_OPTIONS.forEach(o=>sel.add(new Option(o.label,o.key)));});
+    condition.value=defaultRule.type; fillRuleValue(val,defaultRule.type,defaultRule.value);
+    condition2.value="";fillRuleValue(val2,"","");
+    condition.onchange=()=>fillRuleValue(val,condition.value);
+    condition2.onchange=()=>fillRuleValue(val2,condition2.value);
+    val.onchange=()=>{};val2.onchange=()=>{};
+    const yesSel=document.getElementById("starterYesCountry"), noSel=document.getElementById("starterNoCountry");
+    yesSel.innerHTML="";noSel.innerHTML="";
+    countries.forEach(c=>{yesSel.add(new Option(`${c.flag} ${c.name}`,c.name));noSel.add(new Option(`${c.flag} ${c.name}`,c.name));});
+    yesSel.value="Belgium";noSel.value="Portugal";
+    const list=document.getElementById("yesCountryCheckboxes");list.innerHTML="";
+    countries.forEach(c=>{
+      const label=document.createElement("label");label.className="country-check";label.dataset.country=c.name.toLowerCase();
+      const cb=document.createElement("input");cb.type="checkbox";cb.value=c.name;cb.checked=["Belgium","France","Germany"].includes(c.name);
+      const text=document.createElement("span");text.textContent=`${c.flag} ${c.name}`;
+      label.append(cb,text);list.append(label);
+    });
+    document.getElementById("countrySearch").oninput=function(){const term=this.value.trim().toLowerCase();list.querySelectorAll(".country-check").forEach(label=>label.classList.toggle("filtered-out",!label.dataset.country.includes(term)));};
+  }
+  function clearYesCountries(){
+    document.querySelectorAll("#yesCountryCheckboxes input[type=checkbox]").forEach(cb => cb.checked = false);
+    showAdminMessage("All YES countries have been deselected.");
+  }
+  function readCreatorPuzzle(){
+    const type=document.getElementById("creatorCondition").value,value=document.getElementById("creatorValue").value;
+    const connector=document.getElementById("creatorConnector").value;
+    const secondType=document.getElementById("creatorCondition2").value,secondValue=document.getElementById("creatorValue2").value;
+    const yesCountries=Array.from(document.querySelectorAll("#yesCountryCheckboxes input:checked")).map(cb=>cb.value);
+    const starterYes=document.getElementById("starterYesCountry").value,starterNo=document.getElementById("starterNoCountry").value;
+    const number=Math.max(1,parseInt(document.getElementById("puzzleNumber").value,10)||1);
+    if(!yesCountries.length){showAdminMessage("Select at least one YES country.");return null;}
+    if(!yesCountries.includes(starterYes)){showAdminMessage("Starter YES must be in your YES-country list.");return null;}
+    if(yesCountries.includes(starterNo)){showAdminMessage("Starter NO cannot be in your YES-country list.");return null;}
+    if(secondType && !secondValue && !["landlocked","island"].includes(secondType)){showAdminMessage("Choose a value for the second condition.");return null;}
+    return {number,rule:{type,value,connector,secondType,secondValue},yesCountries,starterYes,starterNo};
+  }
+  function persistPuzzles(){
+    try { localStorage.setItem(PUZZLE_STORAGE_KEY, JSON.stringify(savedPuzzles)); return true; }
+    catch(error) { showAdminMessage("Could not save: browser storage is unavailable or full. Try another browser/window."); console.error("Borderless save error", error); return false; }
+  }
+  function savePuzzleDraft(){
+    if(!adminUnlocked){showAdminMessage("Unlock the Creator panel before saving.");return;}
+    const p=readCreatorPuzzle();if(!p)return;
+    p.status="Draft";
+    const previous=savedPuzzles.findIndex(x=>Number(x.number)===Number(p.number));
+    const old=previous>=0?savedPuzzles[previous]:null;
+    if(previous>=0)savedPuzzles[previous]=p;else savedPuzzles.push(p);
+    if(!persistPuzzles()){if(previous>=0)savedPuzzles[previous]=old;else savedPuzzles.pop();return;}
+    renderPuzzleList();
+    showAdminMessage(`✓ Puzzle #${String(p.number).padStart(3,"0")} saved as draft. It should appear under Saved puzzles below.`);
+  }
+  function publishPuzzle(){
+    if(!adminUnlocked){showAdminMessage("Unlock the Creator panel before publishing.");return;}
+    const p=readCreatorPuzzle();if(!p)return;p.status="Published";
+    const previous=savedPuzzles.findIndex(x=>Number(x.number)===Number(p.number));
+    const old=previous>=0?savedPuzzles[previous]:null;
+    if(previous>=0)savedPuzzles[previous]=p;else savedPuzzles.push(p);
+    if(!persistPuzzles()){if(previous>=0)savedPuzzles[previous]=old;else savedPuzzles.pop();return;}
+    activatePuzzle(p);renderPuzzleList();showAdminMessage(`✓ Puzzle #${String(p.number).padStart(3,"0")} published and activated.`);
+  }
+  function renderPuzzleList(){const list=document.getElementById("puzzleList");list.innerHTML="";if(!savedPuzzles.length){list.textContent="No saved puzzles yet.";return;}savedPuzzles.slice().sort((a,b)=>a.number-b.number).forEach(p=>{const row=document.createElement("div");row.className="puzzle-row";const label=document.createElement("span");label.textContent=`#${String(p.number).padStart(3,"0")} · ${p.status} · ${ruleLabel(p.rule)}`;const load=document.createElement("button");load.textContent="EDIT";load.onclick=()=>loadPuzzle(p);row.append(label,load);list.append(row);});}
+  function loadPuzzle(p){
+    document.getElementById("puzzleNumber").value=p.number;
+    document.getElementById("creatorCondition").value=p.rule.type;fillRuleValue(document.getElementById("creatorValue"),p.rule.type,p.rule.value);
+    document.getElementById("creatorConnector").value=p.rule.connector||"AND";document.getElementById("creatorCondition2").value=p.rule.secondType||"";fillRuleValue(document.getElementById("creatorValue2"),p.rule.secondType||"",p.rule.secondValue||"");
+    document.getElementById("starterYesCountry").value=p.starterYes;document.getElementById("starterNoCountry").value=p.starterNo;
+    document.querySelectorAll("#yesCountryCheckboxes input").forEach(cb=>cb.checked=p.yesCountries.includes(cb.value));
+    showAdminMessage(`Loaded puzzle #${String(p.number).padStart(3,"0")} for editing.`);
+  }
+  function activatePuzzle(p){
+    activePuzzle={...p};yesCountries=new Set(p.yesCountries);guessedCountries=new Set([p.starterYes,p.starterNo]);activeRule={...p.rule};
+    document.querySelector(".country-card:first-child .country-name").textContent=p.starterYes;
+    document.querySelector(".country-card:nth-child(2) .country-name").textContent=p.starterNo;
+    const y=countries.find(c=>c.name===p.starterYes),n=countries.find(c=>c.name===p.starterNo);
+    document.getElementById("starterYesFlag").textContent=y?.flag||"";document.getElementById("starterNoFlag").textContent=n?.flag||"";
+    document.querySelector(".eyebrow").textContent=`Daily puzzle · #${String(p.number).padStart(3,"0")}`;
+    document.getElementById("guessHistory").innerHTML='<div class="empty">Your guesses will appear here.</div>';
+    document.getElementById("feedback").textContent="";document.getElementById("ruleFeedback").textContent="";document.getElementById("countryInput").value="";
+    document.getElementById("guessCount").textContent="0 GUESSES";
+    addToHistory(y,true);addToHistory(n,false);recolorMap();updateDailyStatus();
+  }
+  function recolorMap(){Object.entries(mapCountryLayers).forEach(([nm,layer])=>{const guessed=guessedCountries.has(nm),yes=yesCountries.has(nm);layer.setStyle({fillColor:guessed?(yes?"#55c878":"#df7373"):"#263b2e",fillOpacity:guessed?0.95:0.85,color:"#718477",weight:0.8});});}
+  function checkRuleGuess(){
+    const type=document.getElementById("answerCondition").value,value=document.getElementById("answerValue").value;
+    const connector=document.getElementById("answerConnector").value;
+    const secondType=document.getElementById("answerCondition2").value,secondValue=document.getElementById("answerValue2").value;
+    const fb=document.getElementById("ruleFeedback");
+    if(!type){fb.textContent="Choose the first condition.";fb.style.color="#f0a0a0";return;}
+    if(secondType && !secondValue && !["landlocked","island"].includes(secondType)){fb.textContent="Choose a value for the second condition.";fb.style.color="#f0a0a0";return;}
+    const guess={type,value,connector,secondType,secondValue};
+    if(ruleMatches(guess,activeRule)){fb.textContent="🎉 That's the rule! You solved this puzzle!";fb.style.color="#8be0a3";completeDailyPuzzle();}
+    else {fb.textContent="Not quite—keep testing countries and adjust your theory.";fb.style.color="#f0a0a0";}
+  }
+  function setupAnswerBuilder(){
+    const condition=document.getElementById("answerCondition"),value=document.getElementById("answerValue");
+    const condition2=document.getElementById("answerCondition2"),value2=document.getElementById("answerValue2");
+    // Rebuild the dropdowns from scratch so static HTML options and JS options can't duplicate.
+    condition.innerHTML='<option value="">Choose a condition…</option>';
+    condition2.innerHTML='<option value="">Skip second condition…</option>';
+    RULE_OPTIONS.forEach(o=>condition.add(new Option(o.label,o.key)));
+    RULE_OPTIONS.forEach(o=>condition2.add(new Option(o.label,o.key)));
+    condition.onchange=()=>fillRuleValue(value,condition.value);condition2.onchange=()=>fillRuleValue(value2,condition2.value);
+    condition.value="";value.innerHTML='<option value="">Choose a value…</option>';condition2.value="";value2.innerHTML='<option value="">Choose a value…</option>';
+  }
+  // Map layer registry must exist before daily restoration calls recolorMap().
+  const mapCountryLayers = {};
+  setupAnswerBuilder();
+  restoreDailySession();
+
+  document.getElementById("adminPassword").addEventListener("keydown", event => { if(event.key === "Enter") unlockAdmin(); });
+  // Allow Enter to submit a guess.
+  document.getElementById("countryInput").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      makeGuess();
+    }
+  });
+const MAP_ALIASES = {"Republic of the Congo":"Congo", "Dem. Rep. Congo":"Democratic Republic of the Congo", "Czech Republic":"Czechia", "Türkiye":"Turkey", "United States of America":"United States"};
+const map = L.map('worldMap', {
+    zoomControl: true,
+    minZoom: 2,
+    maxZoom: 6
+}).setView([20, 0], 2);
+fetch('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson')
+    .then(response => {
+        if (!response.ok) throw new Error('Could not load map data');
+        return response.json();
+    })
+    .then(data => {
+        L.geoJSON(data, {
+            style: {
+                fillColor: '#263b2e',
+                fillOpacity: 0.85,
+                color: '#718477',
+                weight: 0.8
+            },
+
+            onEachFeature: function(feature, layer) {
+                const rawName = feature.properties.NAME || feature.properties.ADMIN || 'Unknown country';
+                const name = MAP_ALIASES[rawName] || rawName;
+                mapCountryLayers[name] = layer;
+
+                layer.bindTooltip(name, {
+                    sticky: true,
+                    className: 'country-tooltip'
+                });
+
+                layer.on('mouseover', function() {
+    const wasGuessed = guessedCountries.has(name);
+    const wasYes = yesCountries.has(name);
+
+    if (wasGuessed) {
+        // Keep the permanent answer color visible
+        layer.setStyle({
+            fillColor: wasYes ? '#55c878' : '#df7373',
+            fillOpacity: 0.95,
+            color: '#b5c8ba',
+            weight: 1.6
+        });
+    } else {
+        // Neutral hover for countries not guessed yet
+        layer.setStyle({
+            fillColor: '#91a79a',
+            fillOpacity: 1,
+            color: '#b5c8ba',
+            weight: 1.6
+        });
+    }
+});
+
+                layer.on('mouseout', function() {
+    const wasGuessed = guessedCountries.has(name);
+    const wasYes = yesCountries.has(name);
+
+    layer.setStyle({
+        fillColor: wasGuessed
+            ? (wasYes ? '#55c878' : '#df7373')
+            : '#263b2e',
+        fillOpacity: wasGuessed ? 0.95 : 0.85,
+        color: '#718477',
+        weight: 0.8
+    });
+});
+                layer.on('click', function() {
+    document.getElementById('countryInput').value = name;
+    makeGuess();
+});
+            }
+        }).addTo(map);
+        recolorMap();
+    })
+    .catch(error => console.error('Map loading error:', error));
+
+</script>
+
+
+</body>
+</html>
