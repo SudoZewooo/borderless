@@ -341,9 +341,20 @@
 }
 
   .answer-builder, .admin-panel { background:#141d18; border:1px solid #29392e; border-radius:16px; padding:22px; margin:28px 0; }
-  .answer-slots { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:18px 0; }
-  .answer-slots select { background:#0b100e; color:#edf3ee; border:1px solid #35463a; border-radius:9px; padding:12px; font:inherit; max-width:100%; }
+  .answer-builder .subtitle { margin-bottom:18px; }
+  .rule-builder { display:grid; gap:12px; margin:18px 0; }
+  .rule-row { display:grid; grid-template-columns:92px minmax(0,1fr) minmax(0,1fr); gap:9px; align-items:center; }
+  .rule-row-label { color:#91a499; font-size:12px; letter-spacing:1px; font-weight:700; }
+  .rule-builder select { width:100%; min-width:0; background:#0b100e; color:#edf3ee; border:1px solid #35463a; border-radius:9px; padding:12px; font:inherit; }
+  .rule-row.second { display:none; }
+  .rule-row.second.visible { display:grid; }
+  .rule-connector { display:none; align-items:center; gap:10px; color:#81d49a; font-size:12px; font-weight:800; letter-spacing:1px; }
+  .rule-connector.visible { display:flex; }
+  .rule-connector select { width:auto; min-width:90px; padding:8px 12px; }
+  .add-condition { background:transparent; color:#81d49a; border:1px dashed #42634d; border-radius:9px; padding:10px 14px; font-weight:700; cursor:pointer; }
+  .add-condition:hover { background:#1b2a20; }
   #ruleFeedback { margin-top:14px; min-height:1.5em; line-height:1.5; }
+  @media(max-width:550px){ .rule-row { grid-template-columns:1fr; gap:7px; } .rule-row-label { margin-top:5px; } .rule-connector { justify-content:flex-start; } }
   .admin-panel { display:none; }
   .admin-panel.open { display:block; }
   .admin-panel label { display:block; color:#a9b8ad; margin:14px 0 7px; font-size:13px; }
@@ -484,24 +495,20 @@
 
   <section class="answer-builder">
     <h2>What is the rule?</h2>
-    <p class="subtitle">Build your theory using the dropdowns, then check it.</p>
-    <div class="answer-slots">
-      <span>Countries that</span>
-      <select id="answerCondition" aria-label="Rule condition">
-        <option value="">Choose a condition…</option>
-        <option value="border">share a land border with</option>
-        <option value="continent">are located in</option>
-        <option value="landlocked">are landlocked</option>
-        <option value="island">are island countries</option>
-        <option value="flagColor">have a flag containing the color</option>
-        <option value="startsLetter">have a name starting with</option>
-        <option value="containsLetter">have a name containing the letter</option>
-      </select>
-      <select id="answerValue" aria-label="Rule value"><option value="">Choose a value…</option></select>
-      <select id="answerConnector" aria-label="Rule connector"><option value="AND">AND</option><option value="OR">OR</option></select>
-      <span>Countries that</span>
-      <select id="answerCondition2" aria-label="Second rule condition"><option value="">Skip second condition…</option></select>
-      <select id="answerValue2" aria-label="Second rule value"><option value="">Choose a value…</option></select>
+    <p class="subtitle">Choose what you think connects the YES countries. Start with one clue—add another only if needed.</p>
+    <div class="rule-builder">
+      <div class="rule-row">
+        <span class="rule-row-label">THEY…</span>
+        <select id="answerCondition" aria-label="First rule condition"><option value="">Choose a clue…</option></select>
+        <select id="answerValue" aria-label="First clue value"><option value="">Choose a detail…</option></select>
+      </div>
+      <div class="rule-connector" id="ruleConnectorRow"><span>AND / OR</span><select id="answerConnector" aria-label="Rule connector"><option value="AND">AND</option><option value="OR">OR</option></select><span>another clue</span></div>
+      <div class="rule-row second" id="secondRuleRow">
+        <span class="rule-row-label">ALSO…</span>
+        <select id="answerCondition2" aria-label="Second rule condition"><option value="">Choose a clue…</option></select>
+        <select id="answerValue2" aria-label="Second rule value"><option value="">Choose a detail…</option></select>
+      </div>
+      <button class="add-condition" id="addConditionBtn" type="button" onclick="showSecondRule()">＋ Add another clue</button>
     </div>
     <button class="guess-button" onclick="checkRuleGuess()">CHECK MY RULE</button>
     <div id="ruleFeedback" role="status"></div>
@@ -666,6 +673,8 @@ Gambia|GM
 Georgia|GE
 Germany|DE
 Ghana|GH
+Greenland|GL
+Côte d'Ivoire|CI
 Greece|GR
 Grenada|GD
 Guatemala|GT
@@ -1230,6 +1239,11 @@ if (mapLayer) {
     addToHistory(y,true);addToHistory(n,false);recolorMap();updateDailyStatus();
   }
   function recolorMap(){Object.entries(mapCountryLayers).forEach(([nm,layer])=>{const guessed=guessedCountries.has(nm),yes=yesCountries.has(nm);layer.setStyle({fillColor:guessed?(yes?"#55c878":"#df7373"):"#263b2e",fillOpacity:guessed?0.95:0.85,color:"#718477",weight:0.8});});}
+  function showSecondRule(){
+    document.getElementById("secondRuleRow").classList.add("visible");
+    document.getElementById("ruleConnectorRow").classList.add("visible");
+    document.getElementById("addConditionBtn").style.display="none";
+  }
   function checkRuleGuess(){
     const type=document.getElementById("answerCondition").value,value=document.getElementById("answerValue").value;
     const connector=document.getElementById("answerConnector").value;
@@ -1245,12 +1259,15 @@ if (mapLayer) {
     const condition=document.getElementById("answerCondition"),value=document.getElementById("answerValue");
     const condition2=document.getElementById("answerCondition2"),value2=document.getElementById("answerValue2");
     // Rebuild the dropdowns from scratch so static HTML options and JS options can't duplicate.
-    condition.innerHTML='<option value="">Choose a condition…</option>';
-    condition2.innerHTML='<option value="">Skip second condition…</option>';
+    condition.innerHTML='<option value="">Choose a clue…</option>';
+    condition2.innerHTML='<option value="">Choose a clue…</option>';
     RULE_OPTIONS.forEach(o=>condition.add(new Option(o.label,o.key)));
     RULE_OPTIONS.forEach(o=>condition2.add(new Option(o.label,o.key)));
     condition.onchange=()=>fillRuleValue(value,condition.value);condition2.onchange=()=>fillRuleValue(value2,condition2.value);
-    condition.value="";value.innerHTML='<option value="">Choose a value…</option>';condition2.value="";value2.innerHTML='<option value="">Choose a value…</option>';
+    condition.value="";value.innerHTML='<option value="">Choose a detail…</option>';condition2.value="";value2.innerHTML='<option value="">Choose a detail…</option>';
+    document.getElementById("secondRuleRow").classList.remove("visible");
+    document.getElementById("ruleConnectorRow").classList.remove("visible");
+    document.getElementById("addConditionBtn").style.display="";
   }
   // Map layer registry must exist before daily restoration calls recolorMap().
   const mapCountryLayers = {};
@@ -1265,7 +1282,7 @@ if (mapLayer) {
       makeGuess();
     }
   });
-const MAP_ALIASES = {"Republic of the Congo":"Congo", "Dem. Rep. Congo":"Democratic Republic of the Congo", "Czech Republic":"Czechia", "Türkiye":"Turkey", "United States of America":"United States"};
+const MAP_ALIASES = {"Republic of the Congo":"Congo", "Dem. Rep. Congo":"Democratic Republic of the Congo", "Czech Republic":"Czechia", "Türkiye":"Turkey", "United States of America":"United States", "Ivory Coast":"Côte d'Ivoire", "Cote d'Ivoire":"Côte d'Ivoire"};
 if(!window.L){document.getElementById('worldMap').innerHTML='<div style="padding:18px;color:#f0a0a0">Map library failed to load. Reload the page while connected to the internet.</div>';console.error('Leaflet library missing');}
 else {
 const map = L.map('worldMap', {
