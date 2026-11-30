@@ -379,6 +379,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
@@ -527,10 +528,12 @@
   <section id="adminPanel" class="admin-panel">
     <h2>🔐 Puzzle Creator</h2>
     <div id="adminLogin">
-      <label for="adminPassword">Creator password</label>
-      <input id="adminPassword" type="password" placeholder="Enter creator password" autocomplete="off">
-      <button class="secondary-button" onclick="unlockAdmin()">UNLOCK</button>
-      <p class="admin-note">Prototype password: <strong>borderless-admin</strong>. This is not secure for a public website.</p>
+      <label for="adminEmail">Admin email</label>
+      <input id="adminEmail" type="email" placeholder="Your admin email" autocomplete="username">
+      <label for="adminPassword">Admin password</label>
+      <input id="adminPassword" type="password" placeholder="Your Supabase password" autocomplete="current-password">
+      <button class="secondary-button" onclick="unlockAdmin()">SIGN IN</button>
+      <p class="admin-note">Sign in with the account you created in Supabase Authentication. Only the authorized account can publish.</p>
     </div>
     <div id="adminWorkspace" hidden>
       <label for="puzzleNumber">Puzzle number</label><input id="puzzleNumber" type="number" min="1" value="1">
@@ -560,6 +563,12 @@
 
 
 <script>
+const SUPABASE_URL = "https://vxvhyhfrulenvtryuagt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_SGXnXa1HnW1q2zg_c3MS2A_8a0xvdVl";
+
+const borderlessSupabaseClient = (window.supabase && window.supabase.createClient)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
   // ==========================================
   // BORDERLESS — MASTER COUNTRY DATABASE
   // ==========================================
@@ -914,8 +923,8 @@ if (mapLayer) {
   let activeRule = {...defaultRule};
   let activePuzzle = {number:1, rule:defaultRule, yesCountries:["Belgium","France","Germany"], starterYes:"Belgium", starterNo:"Portugal"};
   const PUZZLE_STORAGE_KEY = "borderless_puzzles_v2";
-  const ADMIN_PASSWORD = "borderless-admin";
   let adminUnlocked = false;
+  let cloudPublishedPuzzles = [];
   let savedPuzzles = [];
   try { savedPuzzles = JSON.parse(localStorage.getItem(PUZZLE_STORAGE_KEY) || "[]"); } catch(e) { savedPuzzles=[]; }
   const DAILY_PROGRESS_KEY = "borderless_daily_progress_v1";
@@ -988,7 +997,7 @@ if (mapLayer) {
   function openPuzzleBrowser(){
     const overlay=document.getElementById("puzzleBrowserOverlay"),list=document.getElementById("publishedPuzzleBrowser");
     list.innerHTML="";
-    const published=savedPuzzles.filter(p=>String(p.status||"").toLowerCase()==="published").sort((a,b)=>Number(a.number)-Number(b.number));
+    const published=cloudPublishedPuzzles.slice().sort((a,b)=>Number(a.number)-Number(b.number));
     if(!published.length){list.textContent="No published puzzles are available in this local puzzle set yet.";}
     published.forEach(p=>{
       const solved=puzzleWasSolved(p.number),row=document.createElement("div");row.className="puzzle-row";
@@ -1006,8 +1015,8 @@ if (mapLayer) {
   function closePuzzleBrowser(){document.getElementById("puzzleBrowserOverlay").style.display="none";}
   function goToNextPuzzle(){
     const nextNumber=Number(activePuzzle.number||1)+1;
-    const next=savedPuzzles.find(p=>Number(p.number)===nextNumber&&String(p.status||"").toLowerCase()==="published");
-    if(!next){document.getElementById("nextPuzzleMessage").textContent=`Puzzle #${String(nextNumber).padStart(3,"0")} isn't available in this local puzzle set yet.`;return;}
+    const next=cloudPublishedPuzzles.find(p=>Number(p.number)===nextNumber);
+    if(!next){document.getElementById("nextPuzzleMessage").textContent=`Puzzle #${String(nextNumber).padStart(3,"0")} isn't available in the shared puzzle archive yet.`;return;}
     closeCompletion();activatePuzzle(next);document.getElementById("dailyEyebrow").textContent=`Daily puzzle · #${String(next.number).padStart(3,"0")}`;document.getElementById("dailyProgressText").textContent="New puzzle loaded. Progress saves on this device.";
     document.getElementById("nextPuzzleMessage").textContent="";window.scrollTo({top:0,behavior:"smooth"});
   }
@@ -1061,14 +1070,39 @@ if (mapLayer) {
     return a.length===b.length && connectorA===connectorB && a.every((part,i)=>part.type===b[i].type && part.value===b[i].value);
   }
   function toggleAdminPanel(){document.getElementById("adminPanel").classList.toggle("open");}
-  function unlockAdmin(){
-    if(document.getElementById("adminPassword").value===ADMIN_PASSWORD){
-      adminUnlocked=true; document.getElementById("adminLogin").hidden=true; document.getElementById("adminWorkspace").hidden=false;
-      populateAdminEditor(); renderPuzzleList(); showAdminMessage("Creator unlocked.");
-    } else showAdminMessage("Incorrect password.");
+  async function unlockAdmin(){
+    const email=document.getElementById("adminEmail").value.trim();
+    const password=document.getElementById("adminPassword").value;
+    if(!email || !password){showAdminMessage("Enter your admin email and password.");return;}
+    showAdminMessage("Signing in…");
+    if(!borderlessSupabaseClient){showAdminMessage("Supabase library did not load. Check your internet connection and reload.");return;}
+    const {data,error}=await borderlessSupabaseClient.auth.signInWithPassword({email,password});
+    if(error){showAdminMessage("Sign-in failed: "+error.message);return;}
+    const {data:userData}=await borderlessSupabaseClient.auth.getUser();
+    if(!userData?.user){await borderlessSupabaseClient.auth.signOut();showAdminMessage("Could not verify your account.");return;}
+    adminUnlocked=true; document.getElementById("adminLogin").hidden=true; document.getElementById("adminWorkspace").hidden=false;
+    populateAdminEditor(); await loadCloudPuzzles(); renderPuzzleList(); showAdminMessage("Signed in. Cloud puzzle list loaded.");
   }
-  function lockAdmin(){adminUnlocked=false;document.getElementById("adminLogin").hidden=false;document.getElementById("adminWorkspace").hidden=true;document.getElementById("adminPassword").value="";}
+  async function lockAdmin(){adminUnlocked=false;if(borderlessSupabaseClient)await borderlessSupabaseClient.auth.signOut();document.getElementById("adminLogin").hidden=false;document.getElementById("adminWorkspace").hidden=true;document.getElementById("adminPassword").value="";}
   function showAdminMessage(msg){const el=document.getElementById("adminMessage");if(el)el.textContent=msg;}
+  function puzzleFromRow(row){return {number:Number(row.number),rule:row.rule,yesCountries:row.yes_countries||[],starterYes:row.starter_yes,starterNo:row.starter_no,status:row.published?"Published":"Draft"};}
+  async function loadCloudPuzzles(){
+    if(!borderlessSupabaseClient){console.warn("Supabase library unavailable; cloud puzzles skipped.");return;}
+    const {data,error}=await borderlessSupabaseClient.from("borderless_puzzles").select("number,rule,yes_countries,starter_yes,starter_no,published,created_at").eq("published",true).order("number");
+    if(error){console.warn("Borderless cloud puzzle load failed",error);return;}
+    cloudPublishedPuzzles=(data||[]).map(puzzleFromRow);
+    cloudPublishedPuzzles.forEach(cloud=>{const i=savedPuzzles.findIndex(p=>Number(p.number)===cloud.number);if(i>=0)savedPuzzles[i]={...cloud};else savedPuzzles.push(cloud);});
+    persistPuzzles();
+  }
+  async function restoreAdminSession(){
+    if(!borderlessSupabaseClient)return;
+    const {data:{session}}=await borderlessSupabaseClient.auth.getSession();
+    if(!session)return;
+    const {data:userData}=await borderlessSupabaseClient.auth.getUser();
+    if(!userData?.user)return;
+    adminUnlocked=true;document.getElementById("adminLogin").hidden=true;document.getElementById("adminWorkspace").hidden=false;
+    populateAdminEditor();await loadCloudPuzzles();renderPuzzleList();showAdminMessage("Admin session restored.");
+  }
   function populateAdminEditor(){
     const condition=document.getElementById("creatorCondition"), val=document.getElementById("creatorValue");
     const condition2=document.getElementById("creatorCondition2"), val2=document.getElementById("creatorValue2");
@@ -1123,14 +1157,26 @@ if (mapLayer) {
     renderPuzzleList();
     showAdminMessage(`✓ Puzzle #${String(p.number).padStart(3,"0")} saved as draft. It should appear under Saved puzzles below.`);
   }
-  function publishPuzzle(){
-    if(!adminUnlocked){showAdminMessage("Unlock the Creator panel before publishing.");return;}
+  async function publishPuzzle(){
+    if(!adminUnlocked){showAdminMessage("Sign in before publishing.");return;}
     const p=readCreatorPuzzle();if(!p)return;p.status="Published";
+    showAdminMessage("Publishing to the shared database…");
+    const row={
+  number:p.number,
+  rule:p.rule,
+  yes_countries:p.yesCountries,
+  starter_yes:p.starterYes,
+  starter_no:p.starterNo,
+  status:"Published",
+  published:true
+};
+    if(!borderlessSupabaseClient){showAdminMessage("Supabase library did not load. Reload with internet access and try again.");return;}
+    const {error}=await borderlessSupabaseClient.from("borderless_puzzles").upsert(row,{onConflict:"number"});
+    if(error){showAdminMessage("Publish failed: "+error.message);return;}
     const previous=savedPuzzles.findIndex(x=>Number(x.number)===Number(p.number));
-    const old=previous>=0?savedPuzzles[previous]:null;
     if(previous>=0)savedPuzzles[previous]=p;else savedPuzzles.push(p);
-    if(!persistPuzzles()){if(previous>=0)savedPuzzles[previous]=old;else savedPuzzles.pop();return;}
-    activatePuzzle(p);renderPuzzleList();showAdminMessage(`✓ Puzzle #${String(p.number).padStart(3,"0")} published and activated.`);
+    cloudPublishedPuzzles=cloudPublishedPuzzles.filter(x=>Number(x.number)!==Number(p.number));cloudPublishedPuzzles.push({...p});cloudPublishedPuzzles.sort((a,b)=>a.number-b.number);
+    persistPuzzles();activatePuzzle(p);renderPuzzleList();showAdminMessage(`✓ Puzzle #${String(p.number).padStart(3,"0")} published to Borderless for everyone.`);
   }
   function renderPuzzleList(){const list=document.getElementById("puzzleList");list.innerHTML="";if(!savedPuzzles.length){list.textContent="No saved puzzles yet.";return;}savedPuzzles.slice().sort((a,b)=>a.number-b.number).forEach(p=>{const row=document.createElement("div");row.className="puzzle-row";const label=document.createElement("span");label.textContent=`#${String(p.number).padStart(3,"0")} · ${p.status} · ${ruleLabel(p.rule)}`;const load=document.createElement("button");load.textContent="EDIT";load.onclick=()=>loadPuzzle(p);row.append(label,load);list.append(row);});}
   function loadPuzzle(p){
@@ -1182,6 +1228,7 @@ if (mapLayer) {
   restoreDailySession();
 
   document.getElementById("adminPassword").addEventListener("keydown", event => { if(event.key === "Enter") unlockAdmin(); });
+  loadCloudPuzzles().then(()=>restoreAdminSession()).catch(error=>console.warn("Borderless startup cloud check",error));
   // Allow Enter to submit a guess.
   document.getElementById("countryInput").addEventListener("keydown", event => {
     if (event.key === "Enter") {
@@ -1189,6 +1236,8 @@ if (mapLayer) {
     }
   });
 const MAP_ALIASES = {"Republic of the Congo":"Congo", "Dem. Rep. Congo":"Democratic Republic of the Congo", "Czech Republic":"Czechia", "Türkiye":"Turkey", "United States of America":"United States"};
+if(!window.L){document.getElementById('worldMap').innerHTML='<div style="padding:18px;color:#f0a0a0">Map library failed to load. Reload the page while connected to the internet.</div>';console.error('Leaflet library missing');}
+else {
 const map = L.map('worldMap', {
     zoomControl: true,
     minZoom: 2,
@@ -1262,7 +1311,8 @@ fetch('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geo
         }).addTo(map);
         recolorMap();
     })
-    .catch(error => console.error('Map loading error:', error));
+    .catch(error => {document.getElementById('worldMap').innerHTML='<div style="padding:18px;color:#f0a0a0">World map data could not load. Check your connection and reload.</div>';console.error('Map loading error:', error);});
+}
 
 </script>
 
