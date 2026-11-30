@@ -353,6 +353,9 @@
   .rule-connector select { width:auto; min-width:90px; padding:8px 12px; }
   .add-condition { background:transparent; color:#81d49a; border:1px dashed #42634d; border-radius:9px; padding:10px 14px; font-weight:700; cursor:pointer; }
   .add-condition:hover { background:#1b2a20; }
+  .remove-condition { background:transparent; color:#a8b5ab; border:1px solid #35463a; border-radius:8px; padding:8px 11px; font-weight:700; cursor:pointer; }
+  .remove-condition:hover { color:#f0a0a0; border-color:#8a5555; }
+  .second-rule-actions { display:flex; justify-content:flex-end; margin-top:4px; }
   #ruleFeedback { margin-top:14px; min-height:1.5em; line-height:1.5; }
   @media(max-width:550px){ .rule-row { grid-template-columns:1fr; gap:7px; } .rule-row-label { margin-top:5px; } .rule-connector { justify-content:flex-start; } }
   .admin-panel { display:none; }
@@ -508,6 +511,7 @@
         <select id="answerCondition2" aria-label="Second rule condition"><option value="">Choose a clue…</option></select>
         <select id="answerValue2" aria-label="Second rule value"><option value="">Choose a detail…</option></select>
       </div>
+      <div class="second-rule-actions" id="removeConditionRow" style="display:none"><button class="remove-condition" type="button" onclick="removeSecondRule()">− Remove second clue</button></div>
       <button class="add-condition" id="addConditionBtn" type="button" onclick="showSecondRule()">＋ Add another clue</button>
     </div>
     <button class="guess-button" onclick="checkRuleGuess()">CHECK MY RULE</button>
@@ -1042,9 +1046,8 @@ if (mapLayer) {
       const solved=puzzleWasSolved(p.number),row=document.createElement("div");row.className="puzzle-row";
       const info=document.createElement("div");info.style.flex="1";
       const title=document.createElement("strong");title.textContent=`Puzzle #${String(p.number).padStart(3,"0")}`;
-      const detail=document.createElement("div");detail.className="admin-note";detail.textContent=ruleLabel(p.rule);
       const status=document.createElement("div");status.className="result "+(solved?"yes":"no");status.style.marginTop="7px";status.textContent=solved?"COMPLETED":"NOT COMPLETED";
-      info.append(title,detail,status);
+      info.append(title,status);
       const play=document.createElement("button");play.className="secondary-button";play.textContent=Number(p.number)===Number(activePuzzle.number)?"CURRENT":"PLAY";
       play.onclick=()=>{activatePuzzle(p);closePuzzleBrowser();document.getElementById("dailyEyebrow").textContent=`Daily puzzle · #${String(p.number).padStart(3,"0")}`;window.scrollTo({top:0,behavior:"smooth"});};
       row.append(info,play);list.append(row);
@@ -1242,7 +1245,17 @@ if (mapLayer) {
   function showSecondRule(){
     document.getElementById("secondRuleRow").classList.add("visible");
     document.getElementById("ruleConnectorRow").classList.add("visible");
+    document.getElementById("removeConditionRow").style.display="flex";
     document.getElementById("addConditionBtn").style.display="none";
+  }
+  function removeSecondRule(){
+    const condition2=document.getElementById("answerCondition2"), value2=document.getElementById("answerValue2");
+    condition2.value=""; value2.innerHTML='<option value="">Choose a detail…</option>';
+    document.getElementById("secondRuleRow").classList.remove("visible");
+    document.getElementById("ruleConnectorRow").classList.remove("visible");
+    document.getElementById("removeConditionRow").style.display="none";
+    document.getElementById("addConditionBtn").style.display="";
+    document.getElementById("ruleFeedback").textContent="";
   }
   function checkRuleGuess(){
     const type=document.getElementById("answerCondition").value,value=document.getElementById("answerValue").value;
@@ -1267,6 +1280,7 @@ if (mapLayer) {
     condition.value="";value.innerHTML='<option value="">Choose a detail…</option>';condition2.value="";value2.innerHTML='<option value="">Choose a detail…</option>';
     document.getElementById("secondRuleRow").classList.remove("visible");
     document.getElementById("ruleConnectorRow").classList.remove("visible");
+    document.getElementById("removeConditionRow").style.display="none";
     document.getElementById("addConditionBtn").style.display="";
   }
   // Map layer registry must exist before daily restoration calls recolorMap().
