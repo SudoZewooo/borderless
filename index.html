@@ -41,6 +41,15 @@
     letter-spacing: 2px;
   }
 
+  .header-right { display:flex; align-items:center; gap:14px; }
+  .help-button { width:34px; height:34px; padding:0; border-radius:50%; border:1px solid #35463a; background:#141d18; color:#81d49a; font-size:17px; line-height:1; display:inline-flex; align-items:center; justify-content:center; }
+  .help-button:hover { background:#233329; border-color:#81d49a; }
+  .help-card { width:min(100%,560px); text-align:left; }
+  .help-card h3 { margin:20px 0 8px; font-size:16px; color:#dce8df; }
+  .help-card p, .help-card li { color:#9eada3; line-height:1.6; }
+  .help-card ul { padding-left:22px; margin:8px 0 18px; }
+  @media(max-width:550px){ .header-right { gap:9px; } .header-right .daily { font-size:10px; } }
+
   main {
     max-width: 850px;
     margin: 55px auto;
@@ -386,7 +395,7 @@
 
 <header>
   <div class="logo">BORDERLESS<span>.</span></div>
-  <div class="daily">DAILY GEOGRAPHY</div>
+  <div class="header-right"><div class="daily">DAILY GEOGRAPHY</div><button class="help-button" type="button" aria-label="How to play" title="How to play" onclick="openHelp()">?</button></div>
 </header>
 
 <main>
@@ -510,6 +519,24 @@
     </div>
   </div>
 
+
+  <div id="helpOverlay" class="completion-overlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle" style="display:none" onclick="if(event.target===this)closeHelp()">
+    <div class="completion-card help-card">
+      <div class="completion-mark">🧭</div>
+      <div class="eyebrow">HOW TO PLAY</div>
+      <h2 id="helpTitle">Find the hidden rule</h2>
+      <p>Every puzzle has a secret rule that determines which countries belong and which don't. Your job is to figure out what connects the YES countries.</p>
+      <h3>1. Test countries</h3>
+      <p>Click a country on the map or type its name into <strong>Test a country</strong>, then submit. Green means YES (it fits the rule); red means NO (it doesn't). Your guesses are added to the history so you can compare them.</p>
+      <h3>2. Look for patterns</h3>
+      <p>Compare the countries marked YES and NO. Think about borders, geography, names, flags, or another shared feature.</p>
+      <h3>3. Build your rule</h3>
+      <p>Use the dropdowns under <strong>What is the rule?</strong> to put your theory together. If you think there are two parts, choose a second condition and connect them with AND or OR. Then press <strong>CHECK MY RULE</strong>.</p>
+      <h3>4. Browse puzzles and track progress</h3>
+      <p>Use <strong>ALL PUZZLES</strong> to play other published puzzles. Your guesses, solved status, and stats are saved locally on this device.</p>
+      <div class="completion-actions" style="margin-top:18px"><button class="guess-button" type="button" onclick="closeHelp()">GOT IT!</button></div>
+    </div>
+  </div>
 
   <div id="completionOverlay" class="completion-overlay" role="dialog" aria-modal="true" aria-labelledby="completionTitle" style="display:none">
     <div class="completion-card">
@@ -990,6 +1017,9 @@ if (mapLayer) {
     entry.guesses.forEach(name=>{const chip=document.createElement("span");chip.className="pattern-chip"+(yesCountries.has(name)?"":" no");chip.title=name+": "+(yesCountries.has(name)?"YES":"NO");pattern.appendChild(chip);});
     document.getElementById("nextPuzzleMessage").textContent="";document.getElementById("completionOverlay").style.display="flex";
   }
+  function openHelp(){document.getElementById("helpOverlay").style.display="flex";}
+  function closeHelp(){document.getElementById("helpOverlay").style.display="none";}
+  document.addEventListener("keydown",event=>{if(event.key==="Escape")closeHelp();});
   function closeCompletion(){document.getElementById("completionOverlay").style.display="none";}
   function puzzleWasSolved(number){
     return Object.values(dailyProgress).some(entry=>Number(entry.puzzle)===Number(number)&&entry.solved===true);
