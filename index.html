@@ -955,9 +955,16 @@ if (mapLayer) {
     {key:"continent", label:"are located in", values:()=>["Africa","Asia","Europe","North America","South America","Oceania"]},
     {key:"landlocked", label:"are landlocked", values:()=>[""]},
     {key:"island", label:"are island countries", values:()=>[""]},
+    {key:"coastline", label:"have a coastline", values:()=>[""]},
+    {key:"equator", label:"are crossed by the Equator", values:()=>[""]},
+    {key:"northHemisphere", label:"are in the Northern Hemisphere", values:()=>[""]},
+    {key:"southHemisphere", label:"are in the Southern Hemisphere", values:()=>[""]},
     {key:"flagColor", label:"have a flag containing the color", values:()=>["red","blue","green","yellow","black","white","orange"]},
     {key:"startsLetter", label:"have a name starting with", values:()=>Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ")},
-    {key:"containsLetter", label:"have a name containing the letter", values:()=>Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ")}
+    {key:"endsLetter", label:"have a name ending with", values:()=>Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ")},
+    {key:"containsLetter", label:"have a name containing the letter", values:()=>Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ")},
+    {key:"doubleLetter", label:"have a name containing a double consecutive letter (like LL or SS)", values:()=>[""]},
+    {key:"nameLength", label:"have a country name with exactly", values:()=>["3 letters","4 letters","5 letters","6 letters","7 letters","8 letters","9 letters","10 letters","11 letters","12 letters","13 letters","14 letters","15 letters"]}
   ];
   const defaultRule = {type:"border", value:"Luxembourg", connector:"AND", secondType:"", secondValue:""};
   let activeRule = {...defaultRule};
@@ -1296,7 +1303,7 @@ if (mapLayer) {
       makeGuess();
     }
   });
-const MAP_ALIASES = {"Republic of the Congo":"Congo", "Dem. Rep. Congo":"Democratic Republic of the Congo", "Central African Rep.":"Central African Republic", "Central African Rep":"Central African Republic", "Czech Republic":"Czechia", "Türkiye":"Turkey", "United States of America":"United States", "Ivory Coast":"Côte d'Ivoire", "Cote d'Ivoire":"Côte d'Ivoire"};
+const MAP_ALIASES = {"Republic of the Congo":"Congo", "Dem. Rep. Congo":"Democratic Republic of the Congo", "Central African Rep.":"Central African Republic", "Central African Rep":"Central African Republic", "Antigua and Barb.":"Antigua and Barbuda", "Antigua and Barb":"Antigua and Barbuda", "Antigua & Barb.":"Antigua and Barbuda", "Czech Republic":"Czechia", "Türkiye":"Turkey", "United States of America":"United States", "Ivory Coast":"Côte d'Ivoire", "Cote d'Ivoire":"Côte d'Ivoire"};
 if(!window.L){document.getElementById('worldMap').innerHTML='<div style="padding:18px;color:#f0a0a0">Map library failed to load. Reload the page while connected to the internet.</div>';console.error('Leaflet library missing');}
 else {
 const map = L.map('worldMap', {
@@ -1304,7 +1311,9 @@ const map = L.map('worldMap', {
     minZoom: 2,
     maxZoom: 6
 }).setView([20, 0], 2);
-fetch('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson')
+// Equator overlay (0 degrees latitude), kept above country fills and below interactions.
+const equatorLine = L.polyline([[-0.15,-180],[0,-120],[0,-60],[0,0],[0,60],[0,120],[0,180]], {color:'#f2c14e', weight:2, opacity:0.9, dashArray:'6,5', interactive:false}).addTo(map);
+fetch('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson')
     .then(response => {
         if (!response.ok) throw new Error('Could not load map data');
         return response.json();
