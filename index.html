@@ -416,17 +416,14 @@
   <div class="eyebrow" id="dailyEyebrow">Daily puzzle · Prototype</div>
   <div class="daily-status" id="dailyStatus" style="background:#141d18;border:1px solid #29392e;border-radius:12px;padding:14px 18px;margin:18px 0;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
     <div><strong id="dailyDate">Today's puzzle</strong><div class="admin-note" id="dailyProgressText">Your progress saves on this device.</div></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span id="dailySolvedBadge" class="result no">NOT SOLVED</span><button id="shareResultBtn" type="button" onclick="shareDailyResult()" style="display:none">SHARE RESULTS</button><button type="button" class="secondary-button" onclick="openPuzzleBrowser()">ALL PUZZLES</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span id="dailySolvedBadge" class="result no">NOT SOLVED</span><button id="shareResultBtn" type="button" onclick="shareDailyResult()" style="display:none">SHARE RESULTS</button><button type="button" class="secondary-button" onclick="openPuzzleBrowser()">DAILY ARCHIVE</button></div>
   </div>
 
   <section id="statsPanel" class="stats-panel">
     <div class="stats-head"><h2>Your Borderless Stats</h2><span class="daily">LOCAL TO THIS DEVICE</span></div>
     <div class="stats-grid">
-      <div class="stat-card"><strong id="statPlayed">0</strong><span>PUZZLES SOLVED</span></div>
-      <div class="stat-card"><strong id="statWinRate">—</strong><span>COMPLETION RATE</span></div>
-      <div class="stat-card"><strong id="statAvgGuesses">—</strong><span>AVG. GUESSES</span></div>
-      <div class="stat-card"><strong id="statStreak">0</strong><span>CURRENT STREAK</span></div>
-      <div class="stat-card"><strong id="statBestStreak">0</strong><span>BEST STREAK</span></div>
+      <div class="stat-card"><strong id="statPlayed">0</strong><span>TOTAL SOLVED</span></div>
+      <div class="stat-card"><strong id="statAvgGuesses">—</strong><span>AVG. COUNTRIES GUESSED BEFORE SOLVING</span></div>
     </div>
   </section>
 
@@ -452,6 +449,10 @@
       <div class="result no">NO · NOT IN THE RULE</div>
     </div>
   </div>
+  <section id="hintSection" style="display:none;background:#141d18;border:1px solid #29392e;border-radius:12px;padding:14px 18px;margin:18px 0">
+    <button id="hintButton" class="secondary-button" type="button" onclick="revealHint()">SHOW HINT</button>
+    <p id="hintText" class="subtitle" style="display:none;margin:12px 0 0"></p>
+  </section>
 <div class="map-section">
   <div class="map-header">
     <h2>World Map</h2>
@@ -523,8 +524,8 @@
     <div class="completion-card" style="width:min(100%,650px);text-align:left">
       <div class="completion-mark">🗺️</div>
       <div class="eyebrow">PUZZLE ARCHIVE</div>
-      <h2 id="puzzleBrowserTitle">All published puzzles</h2>
-      <p class="subtitle">Choose any published puzzle. Your completion status is saved on this device.</p>
+      <h2 id="puzzleBrowserTitle">Daily Archive</h2>
+      <p class="subtitle">Play today's puzzle or any puzzle released earlier. Future puzzles are locked.</p>
       <div id="publishedPuzzleBrowser" class="puzzle-list"></div>
       <div class="completion-actions" style="margin-top:16px"><button class="secondary-button" type="button" onclick="closePuzzleBrowser()">BACK TO GAME</button></div>
     </div>
@@ -543,8 +544,8 @@
       <p>Compare the countries marked YES and NO. Think about borders, geography, names, flags, or another shared feature.</p>
       <h3>3. Build your rule</h3>
       <p>Use the dropdowns under <strong>What is the rule?</strong> to put your theory together. If you think there are two parts, choose a second condition and connect them with AND or OR. Then press <strong>CHECK MY RULE</strong>.</p>
-      <h3>4. Browse puzzles and track progress</h3>
-      <p>Use <strong>ALL PUZZLES</strong> to play other published puzzles. Your guesses, solved status, and stats are saved locally on this device.</p>
+      <h3>4. Browse the Daily Archive and track progress</h3>
+      <p>Use <strong>DAILY ARCHIVE</strong> to play today's puzzle or any previously released daily puzzle. Your progress and stats are saved on this device.</p>
       <div class="completion-actions" style="margin-top:18px"><button class="guess-button" type="button" onclick="closeHelp()">GOT IT!</button></div>
     </div>
   </div>
@@ -555,9 +556,9 @@
       <div class="eyebrow">PUZZLE COMPLETE</div>
       <h2 id="completionTitle">You cracked the rule!</h2>
       <p id="completionSummary" class="subtitle">Nice work figuring out today's hidden rule.</p>
-      <div class="completion-metrics"><div><strong id="completionGuesses">0</strong><span>COUNTRY GUESSES</span></div><div><strong id="completionStreak">0</strong><span>DAY STREAK</span></div></div>
+      <div class="completion-metrics"><div><strong id="completionGuesses">0</strong><span>COUNTRIES GUESSED</span></div></div>
       <div id="completionPattern" class="completion-pattern" aria-label="Guess results"></div>
-      <div class="completion-actions"><button class="guess-button" type="button" onclick="shareDailyResult()">SHARE RESULTS</button><button class="secondary-button" type="button" onclick="goToNextPuzzle()">NEXT PUZZLE</button><button class="text-button" type="button" onclick="closeCompletion()">BACK TO GAME</button></div>
+      <div class="completion-actions"><button class="guess-button" type="button" onclick="shareDailyResult()">SHARE RESULTS</button><button class="text-button" type="button" onclick="closeCompletion()">BACK TO GAME</button></div>
       <p id="nextPuzzleMessage" class="admin-note"></p>
     </div>
   </div>
@@ -575,6 +576,9 @@
     </div>
     <div id="adminWorkspace" hidden>
       <label for="puzzleNumber">Puzzle number</label><input id="puzzleNumber" type="number" min="1" value="1">
+
+      <label for="dailyReleaseDate">Daily release date</label><input id="dailyReleaseDate" type="date">
+      <label for="creatorHint">Optional hint (shown when player presses Hint)</label><textarea id="creatorHint" rows="3" placeholder="Write a hint for this puzzle…"></textarea>
       <label for="creatorCondition">Rule condition</label>
       <select id="creatorCondition"></select>
       <label for="creatorValue">Rule value</label><select id="creatorValue"></select>
@@ -590,7 +594,7 @@
       <div class="admin-actions"><button type="button" onclick="savePuzzleDraft()">SAVE DRAFT</button><button class="publish-btn" onclick="publishPuzzle()">PUBLISH PUZZLE</button><button onclick="lockAdmin()">LOCK</button></div>
       <div id="adminMessage" class="admin-message"></div>
       <h3>Saved puzzles</h3><div id="puzzleList" class="puzzle-list"></div>
-      <p class="admin-note">Puzzles are saved in local storage on this browser/device. Publishing resets the current game.</p>
+      <p class="admin-note">Dates and hints are saved with each published puzzle. Only puzzles with a date appear in the Daily Archive.</p>
     </div>
   </section>
 </main>
@@ -870,6 +874,7 @@ Taiwan|TW
   // ==========================================
 
   function makeGuess() {
+    if(!dailyAvailable){document.getElementById("feedback").textContent="Today's puzzle has not been scheduled yet.";return;}
     const input = document.getElementById("countryInput");
     const feedback = document.getElementById("feedback");
     const countryName = input.value.trim();
@@ -977,32 +982,29 @@ if (mapLayer) {
   const DAILY_PROGRESS_KEY = "borderless_daily_progress_v1";
   const DAILY_DATE = new Date().toLocaleDateString("en-CA");
   const STATS_KEY = "borderless_stats_v1";
-  let stats = {solved:0,attempted:0,totalGuesses:0,currentStreak:0,bestStreak:0,lastSolvedDate:null,solvedDates:[]};
+  let stats = {solved:0,totalGuesses:0};
   try { stats = {...stats,...JSON.parse(localStorage.getItem(STATS_KEY) || "{}")} } catch(e) {}
+  stats.solved=Number(stats.solved||0);stats.totalGuesses=Number(stats.totalGuesses||0);
   let dailyProgress = {};
   try { dailyProgress = JSON.parse(localStorage.getItem(DAILY_PROGRESS_KEY) || "{}"); } catch(e) { dailyProgress = {}; }
-  function saveStats(){ try { localStorage.setItem(STATS_KEY,JSON.stringify(stats)); } catch(e) { console.warn("Stats save failed",e); } }
-  function dateShift(dateStr,days){const d=new Date(dateStr+"T12:00:00");d.setDate(d.getDate()+days);return d.toLocaleDateString("en-CA");}
+  let dailyAvailable=false;
+  function saveStats(){ try { localStorage.setItem(STATS_KEY,JSON.stringify({solved:stats.solved||0,totalGuesses:stats.totalGuesses||0})); } catch(e) { console.warn("Stats save failed",e); } }
   function updateStatsUI(){
-    const el=(id)=>document.getElementById(id);
-    el("statPlayed").textContent=stats.solved||0;
-    el("statWinRate").textContent=stats.attempted?Math.round((stats.solved/stats.attempted)*100)+"%":"—";
-    el("statAvgGuesses").textContent=stats.solved?(stats.totalGuesses/stats.solved).toFixed(1):"—";
-    el("statStreak").textContent=stats.currentStreak||0;el("statBestStreak").textContent=stats.bestStreak||0;
+    document.getElementById("statPlayed").textContent=stats.solved||0;
+    document.getElementById("statAvgGuesses").textContent=stats.solved?(stats.totalGuesses/stats.solved).toFixed(1):"—";
   }
   function updateStatsOnSolve(entry){
     if(entry.statsRecorded)return;
-    stats.solved=(stats.solved||0)+1;stats.attempted=stats.attempted||0;if(!entry.statsAttemptRecorded){stats.attempted+=1;entry.statsAttemptRecorded=true;}stats.totalGuesses=(stats.totalGuesses||0)+entry.guesses.length;
-    if(stats.lastSolvedDate===DAILY_DATE){ /* multiple puzzles solved on the same date don't increase the streak */ }
-    else if(stats.lastSolvedDate===dateShift(DAILY_DATE,-1)){stats.currentStreak=(stats.currentStreak||0)+1;}
-    else stats.currentStreak=1;
-    stats.bestStreak=Math.max(stats.bestStreak||0,stats.currentStreak||0);stats.lastSolvedDate=DAILY_DATE;
-    stats.solvedDates=Array.isArray(stats.solvedDates)?stats.solvedDates:[];if(!stats.solvedDates.includes(DAILY_DATE))stats.solvedDates.push(DAILY_DATE);
+    stats.solved=(stats.solved||0)+1;stats.totalGuesses=(stats.totalGuesses||0)+entry.guesses.length;
     entry.statsRecorded=true;saveStats();saveDailyProgress();updateStatsUI();
   }
   function dailyEntry(){
-    const id = String(activePuzzle.number || 1) + "_" + DAILY_DATE;
-    if(!dailyProgress[id]) dailyProgress[id] = {date:DAILY_DATE, puzzle:Number(activePuzzle.number||1), guesses:[], solved:false, solvedAt:null};
+    const id=String(activePuzzle.number||1);
+    if(!dailyProgress[id]){
+      const legacy=Object.values(dailyProgress).filter(e=>Number(e.puzzle)===Number(activePuzzle.number||1)).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")))[0];
+      dailyProgress[id]=legacy?{...legacy}:{date:activePuzzle.dailyDate||DAILY_DATE,puzzle:Number(activePuzzle.number||1),guesses:[],solved:false,solvedAt:null};
+      dailyProgress[id].puzzle=Number(activePuzzle.number||1);
+    }
     return dailyProgress[id];
   }
   function saveDailyProgress(){
@@ -1011,7 +1013,8 @@ if (mapLayer) {
   function updateDailyStatus(){
     const entry=dailyEntry();
     const dateEl=document.getElementById("dailyDate");
-    if(dateEl) dateEl.textContent=new Date(DAILY_DATE+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})+" · Puzzle #"+String(activePuzzle.number||1).padStart(3,"0");
+    const releaseDate=activePuzzle.dailyDate||DAILY_DATE;
+    if(dateEl) dateEl.textContent=new Date(releaseDate+"T12:00:00").toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric",year:"numeric"})+" · Puzzle #"+String(activePuzzle.number||1).padStart(3,"0");
     const text=document.getElementById("dailyProgressText");
     if(text) text.textContent=entry.solved?`Solved in ${entry.guesses.length} country guesses · Progress saved on this device.`:`${entry.guesses.length} country guesses · Progress saves on this device.`;
     const badge=document.getElementById("dailySolvedBadge"),share=document.getElementById("shareResultBtn");
@@ -1020,7 +1023,6 @@ if (mapLayer) {
   }
   function recordDailyGuess(countryName){
     const entry=dailyEntry();
-    if(!entry.statsAttemptRecorded){stats.attempted=(stats.attempted||0)+1;entry.statsAttemptRecorded=true;saveStats();updateStatsUI();}
     if(!entry.guesses.includes(countryName)) entry.guesses.push(countryName);
     saveDailyProgress(); updateDailyStatus();
   }
@@ -1031,7 +1033,6 @@ if (mapLayer) {
   }
   function showCompletion(entry){
     document.getElementById("completionGuesses").textContent=entry.guesses.length;
-    document.getElementById("completionStreak").textContent=stats.currentStreak||0;
     document.getElementById("completionSummary").textContent=`Borderless #${String(activePuzzle.number||1).padStart(3,"0")} solved. You found the hidden rule!`;
     const pattern=document.getElementById("completionPattern");pattern.innerHTML="";
     entry.guesses.forEach(name=>{const chip=document.createElement("span");chip.className="pattern-chip"+(yesCountries.has(name)?"":" no");chip.title=name+": "+(yesCountries.has(name)?"YES":"NO");pattern.appendChild(chip);});
@@ -1039,6 +1040,8 @@ if (mapLayer) {
   }
   function openHelp(){document.getElementById("helpOverlay").style.display="flex";}
   function closeHelp(){document.getElementById("helpOverlay").style.display="none";}
+  function updateHintUI(){const section=document.getElementById("hintSection"),btn=document.getElementById("hintButton"),hint=String(activePuzzle.hint||"").trim();section.style.display=hint?"block":"none";btn.style.display=hint?"inline-block":"none";document.getElementById("hintText").textContent=hint;document.getElementById("hintText").style.display="none";btn.textContent="SHOW HINT";btn.disabled=false;}
+  function revealHint(){const t=document.getElementById("hintText"),b=document.getElementById("hintButton");t.style.display="block";b.textContent="HINT REVEALED";b.disabled=true;}
   document.addEventListener("keydown",event=>{if(event.key==="Escape")closeHelp();});
   function closeCompletion(){document.getElementById("completionOverlay").style.display="none";}
   function puzzleWasSolved(number){
@@ -1047,28 +1050,21 @@ if (mapLayer) {
   function openPuzzleBrowser(){
     const overlay=document.getElementById("puzzleBrowserOverlay"),list=document.getElementById("publishedPuzzleBrowser");
     list.innerHTML="";
-    const published=cloudPublishedPuzzles.slice().sort((a,b)=>Number(a.number)-Number(b.number));
-    if(!published.length){list.textContent="No published puzzles are available in this local puzzle set yet.";}
+    const published=cloudPublishedPuzzles.filter(p=>p.dailyDate && p.dailyDate<=DAILY_DATE).sort((a,b)=>b.dailyDate.localeCompare(a.dailyDate));
+    if(!published.length){list.textContent="No daily puzzles have been released yet.";}
     published.forEach(p=>{
       const solved=puzzleWasSolved(p.number),row=document.createElement("div");row.className="puzzle-row";
       const info=document.createElement("div");info.style.flex="1";
-      const title=document.createElement("strong");title.textContent=`Puzzle #${String(p.number).padStart(3,"0")}`;
+      const title=document.createElement("strong");title.textContent=`${new Date(p.dailyDate+"T12:00:00").toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"})} · Puzzle #${String(p.number).padStart(3,"0")}`;
       const status=document.createElement("div");status.className="result "+(solved?"yes":"no");status.style.marginTop="7px";status.textContent=solved?"COMPLETED":"NOT COMPLETED";
       info.append(title,status);
       const play=document.createElement("button");play.className="secondary-button";play.textContent=Number(p.number)===Number(activePuzzle.number)?"CURRENT":"PLAY";
-      play.onclick=()=>{activatePuzzle(p);closePuzzleBrowser();document.getElementById("dailyEyebrow").textContent=`Daily puzzle · #${String(p.number).padStart(3,"0")}`;window.scrollTo({top:0,behavior:"smooth"});};
+      play.onclick=()=>{activatePuzzle(p);closePuzzleBrowser();window.scrollTo({top:0,behavior:"smooth"});};
       row.append(info,play);list.append(row);
     });
     overlay.style.display="flex";
   }
   function closePuzzleBrowser(){document.getElementById("puzzleBrowserOverlay").style.display="none";}
-  function goToNextPuzzle(){
-    const nextNumber=Number(activePuzzle.number||1)+1;
-    const next=cloudPublishedPuzzles.find(p=>Number(p.number)===nextNumber);
-    if(!next){document.getElementById("nextPuzzleMessage").textContent=`Puzzle #${String(nextNumber).padStart(3,"0")} isn't available in the shared puzzle archive yet.`;return;}
-    closeCompletion();activatePuzzle(next);document.getElementById("dailyEyebrow").textContent=`Daily puzzle · #${String(next.number).padStart(3,"0")}`;document.getElementById("dailyProgressText").textContent="New puzzle loaded. Progress saves on this device.";
-    document.getElementById("nextPuzzleMessage").textContent="";window.scrollTo({top:0,behavior:"smooth"});
-  }
   function restoreDailySession(){
     const entry=dailyEntry();
     const history=document.getElementById("guessHistory");
@@ -1134,14 +1130,20 @@ if (mapLayer) {
   }
   async function lockAdmin(){adminUnlocked=false;if(borderlessSupabaseClient)await borderlessSupabaseClient.auth.signOut();document.getElementById("adminLogin").hidden=false;document.getElementById("adminWorkspace").hidden=true;document.getElementById("adminPassword").value="";}
   function showAdminMessage(msg){const el=document.getElementById("adminMessage");if(el)el.textContent=msg;}
-  function puzzleFromRow(row){return {number:Number(row.number),rule:row.rule,yesCountries:row.yes_countries||[],starterYes:row.starter_yes,starterNo:row.starter_no,status:row.published?"Published":"Draft"};}
+  function puzzleFromRow(row){return {number:Number(row.number),rule:row.rule,yesCountries:row.yes_countries||[],starterYes:row.starter_yes,starterNo:row.starter_no,status:row.published?"Published":"Draft",dailyDate:row.daily_date||"",hint:row.hint||""};}
   async function loadCloudPuzzles(){
     if(!borderlessSupabaseClient){console.warn("Supabase library unavailable; cloud puzzles skipped.");return;}
-    const {data,error}=await borderlessSupabaseClient.from("borderless_puzzles").select("number,rule,yes_countries,starter_yes,starter_no,published,created_at").eq("published",true).order("number");
+    const {data,error}=await borderlessSupabaseClient.from("borderless_puzzles").select("number,rule,yes_countries,starter_yes,starter_no,published,created_at,daily_date,hint").eq("published",true).order("number");
     if(error){console.warn("Borderless cloud puzzle load failed",error);return;}
     cloudPublishedPuzzles=(data||[]).map(puzzleFromRow);
     cloudPublishedPuzzles.forEach(cloud=>{const i=savedPuzzles.findIndex(p=>Number(p.number)===cloud.number);if(i>=0)savedPuzzles[i]={...cloud};else savedPuzzles.push(cloud);});
     persistPuzzles();
+  }
+  async function loadDailyPuzzleFromSchedule(){
+    const released=cloudPublishedPuzzles.filter(p=>p.dailyDate && p.dailyDate<=DAILY_DATE).sort((a,b)=>b.dailyDate.localeCompare(a.dailyDate));
+    const todays=released.find(p=>p.dailyDate===DAILY_DATE)||released[0];
+    if(!todays){dailyAvailable=false;document.getElementById("dailyEyebrow").textContent="Daily puzzle · Not scheduled";document.getElementById("dailyDate").textContent="No daily puzzle available";document.getElementById("dailyProgressText").textContent="No daily puzzle has been released yet. Check back later.";document.getElementById("dailySolvedBadge").style.display="none";document.getElementById("shareResultBtn").style.display="none";document.getElementById("hintSection").style.display="none";updateStatsUI();return;}
+    dailyAvailable=true;activatePuzzle(todays);restoreDailySession();
   }
   async function restoreAdminSession(){
     if(!borderlessSupabaseClient)return;
@@ -1189,7 +1191,7 @@ if (mapLayer) {
     if(!yesCountries.includes(starterYes)){showAdminMessage("Starter YES must be in your YES-country list.");return null;}
     if(yesCountries.includes(starterNo)){showAdminMessage("Starter NO cannot be in your YES-country list.");return null;}
     if(secondType && !secondValue && !["landlocked","island"].includes(secondType)){showAdminMessage("Choose a value for the second condition.");return null;}
-    return {number,rule:{type,value,connector,secondType,secondValue},yesCountries,starterYes,starterNo};
+    const dailyDate=document.getElementById("dailyReleaseDate").value;const hint=document.getElementById("creatorHint").value.trim();return {number,rule:{type,value,connector,secondType,secondValue},yesCountries,starterYes,starterNo,dailyDate,hint};
   }
   function persistPuzzles(){
     try { localStorage.setItem(PUZZLE_STORAGE_KEY, JSON.stringify(savedPuzzles)); return true; }
@@ -1208,7 +1210,9 @@ if (mapLayer) {
   }
   async function publishPuzzle(){
     if(!adminUnlocked){showAdminMessage("Sign in before publishing.");return;}
-    const p=readCreatorPuzzle();if(!p)return;p.status="Published";
+    const p=readCreatorPuzzle();if(!p)return;
+    if(!p.dailyDate){showAdminMessage("Assign a release date before publishing a Daily puzzle. You can save it as a draft without a date.");return;}
+    p.status="Published";
     showAdminMessage("Publishing to the shared database…");
     const row={
   number:p.number,
@@ -1216,20 +1220,25 @@ if (mapLayer) {
   yes_countries:p.yesCountries,
   starter_yes:p.starterYes,
   starter_no:p.starterNo,
+  daily_date:p.dailyDate||null,
+  hint:p.hint||null,
   status:"Published",
   published:true
 };
     if(!borderlessSupabaseClient){showAdminMessage("Supabase library did not load. Reload with internet access and try again.");return;}
+    if(p.dailyDate){const conflict=cloudPublishedPuzzles.find(x=>x.dailyDate===p.dailyDate && Number(x.number)!==Number(p.number));if(conflict){showAdminMessage(`That date is already assigned to puzzle #${conflict.number}. Choose another date or edit that puzzle.`);return;}}
     const {error}=await borderlessSupabaseClient.from("borderless_puzzles").upsert(row,{onConflict:"number"});
     if(error){showAdminMessage("Publish failed: "+error.message);return;}
     const previous=savedPuzzles.findIndex(x=>Number(x.number)===Number(p.number));
     if(previous>=0)savedPuzzles[previous]=p;else savedPuzzles.push(p);
     cloudPublishedPuzzles=cloudPublishedPuzzles.filter(x=>Number(x.number)!==Number(p.number));cloudPublishedPuzzles.push({...p});cloudPublishedPuzzles.sort((a,b)=>a.number-b.number);
-    persistPuzzles();activatePuzzle(p);renderPuzzleList();showAdminMessage(`✓ Puzzle #${String(p.number).padStart(3,"0")} published to Borderless for everyone.`);
+    persistPuzzles();if(p.dailyDate===DAILY_DATE){dailyAvailable=true;activatePuzzle(p);restoreDailySession();}renderPuzzleList();showAdminMessage(`✓ Puzzle #${String(p.number).padStart(3,"0")} published to Borderless for everyone.`);
   }
-  function renderPuzzleList(){const list=document.getElementById("puzzleList");list.innerHTML="";if(!savedPuzzles.length){list.textContent="No saved puzzles yet.";return;}savedPuzzles.slice().sort((a,b)=>a.number-b.number).forEach(p=>{const row=document.createElement("div");row.className="puzzle-row";const label=document.createElement("span");label.textContent=`#${String(p.number).padStart(3,"0")} · ${p.status} · ${ruleLabel(p.rule)}`;const load=document.createElement("button");load.textContent="EDIT";load.onclick=()=>loadPuzzle(p);row.append(label,load);list.append(row);});}
+  function renderPuzzleList(){const list=document.getElementById("puzzleList");list.innerHTML="";if(!savedPuzzles.length){list.textContent="No saved puzzles yet.";return;}savedPuzzles.slice().sort((a,b)=>a.number-b.number).forEach(p=>{const row=document.createElement("div");row.className="puzzle-row";const label=document.createElement("span");label.textContent=`#${String(p.number).padStart(3,"0")} · ${p.status}${p.dailyDate?" · Daily: "+p.dailyDate:" · Not scheduled"} · ${ruleLabel(p.rule)}`;const load=document.createElement("button");load.textContent="EDIT";load.onclick=()=>loadPuzzle(p);row.append(label,load);list.append(row);});}
   function loadPuzzle(p){
     document.getElementById("puzzleNumber").value=p.number;
+    document.getElementById("dailyReleaseDate").value=p.dailyDate||"";
+    document.getElementById("creatorHint").value=p.hint||"";
     document.getElementById("creatorCondition").value=p.rule.type;fillRuleValue(document.getElementById("creatorValue"),p.rule.type,p.rule.value);
     document.getElementById("creatorConnector").value=p.rule.connector||"AND";document.getElementById("creatorCondition2").value=p.rule.secondType||"";fillRuleValue(document.getElementById("creatorValue2"),p.rule.secondType||"",p.rule.secondValue||"");
     document.getElementById("starterYesCountry").value=p.starterYes;document.getElementById("starterNoCountry").value=p.starterNo;
@@ -1246,7 +1255,7 @@ if (mapLayer) {
     document.getElementById("guessHistory").innerHTML='<div class="empty">Your guesses will appear here.</div>';
     document.getElementById("feedback").textContent="";document.getElementById("ruleFeedback").textContent="";document.getElementById("countryInput").value="";
     document.getElementById("guessCount").textContent="0 GUESSES";
-    addToHistory(y,true);addToHistory(n,false);recolorMap();updateDailyStatus();
+    addToHistory(y,true);addToHistory(n,false);recolorMap();updateDailyStatus();updateHintUI();
   }
   function recolorMap(){Object.entries(mapCountryLayers).forEach(([nm,layer])=>{const guessed=guessedCountries.has(nm),yes=yesCountries.has(nm);layer.setStyle({fillColor:guessed?(yes?"#55c878":"#df7373"):"#263b2e",fillOpacity:guessed?0.95:0.85,color:"#718477",weight:0.8});});}
   function showSecondRule(){
@@ -1265,6 +1274,7 @@ if (mapLayer) {
     document.getElementById("ruleFeedback").textContent="";
   }
   function checkRuleGuess(){
+    if(!dailyAvailable){document.getElementById("ruleFeedback").textContent="Today's puzzle has not been scheduled yet.";return;}
     const type=document.getElementById("answerCondition").value,value=document.getElementById("answerValue").value;
     const connector=document.getElementById("answerConnector").value;
     const secondType=document.getElementById("answerCondition2").value,secondValue=document.getElementById("answerValue2").value;
@@ -1296,7 +1306,7 @@ if (mapLayer) {
   restoreDailySession();
 
   document.getElementById("adminPassword").addEventListener("keydown", event => { if(event.key === "Enter") unlockAdmin(); });
-  loadCloudPuzzles().then(()=>restoreAdminSession()).catch(error=>console.warn("Borderless startup cloud check",error));
+  loadCloudPuzzles().then(()=>loadDailyPuzzleFromSchedule()).then(()=>restoreAdminSession()).catch(error=>console.warn("Borderless startup cloud check",error));
   // Allow Enter to submit a guess.
   document.getElementById("countryInput").addEventListener("keydown", event => {
     if (event.key === "Enter") {
