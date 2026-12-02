@@ -831,6 +831,90 @@ Taiwan|TW
   // Deduplicate the country data by name so selectors and checklists never show repeated entries.
   const countries = Array.from(new Map(parsedCountries.map(country => [country.name, country])).values());
 
+  // One canonical country-name resolver shared by typed guesses, map features,
+  // saved puzzle answers, and the admin puzzle editor.
+  const normalizeCountryText = value => String(value || "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
+  const countryByCode = new Map(countries.map(country => [country.code.toUpperCase(), country]));
+  const countryByNormalizedName = new Map(countries.map(country => [normalizeCountryText(country.name), country]));
+  const COUNTRY_NAME_ALIASES = {
+    "sao tome & principe":"Sao Tome and Principe",
+    "sao tome principe":"Sao Tome and Principe",
+    "sao tome and prínciple":"Sao Tome and Principe",
+    "sao tome and principe":"Sao Tome and Principe",
+    "são tomé and príncipe":"Sao Tome and Principe",
+    "são tomé e príncipe":"Sao Tome and Principe",
+    "sao tome e principe":"Sao Tome and Principe",
+    "stp":"Sao Tome and Principe",
+    "s south sudan":"South Sudan",
+    "s sudan":"South Sudan",
+    "ssudan":"South Sudan",
+    "republic of south sudan":"South Sudan",
+    "south sudan republic":"South Sudan",
+    "sudan south":"South Sudan",
+    "czech republic":"Czechia",
+    "republic of the czechia":"Czechia",
+    "turkiye":"Turkey",
+    "türkiye":"Turkey",
+    "united states of america":"United States",
+    "usa":"United States",
+    "us":"United States",
+    "uk":"United Kingdom",
+    "great britain":"United Kingdom",
+    "ivory coast":"Côte d'Ivoire",
+    "cote divoire":"Côte d'Ivoire",
+    "democratic republic of congo":"Democratic Republic of the Congo",
+    "dr congo":"Democratic Republic of the Congo",
+    "drc":"Democratic Republic of the Congo",
+    "republic of congo":"Congo",
+    "republic of the congo":"Congo",
+    "congo brazzaville":"Congo",
+    "congo kinshasa":"Democratic Republic of the Congo",
+    "central african rep":"Central African Republic",
+    "car":"Central African Republic",
+    "antigua and barb":"Antigua and Barbuda",
+    "antigua barbuda":"Antigua and Barbuda",
+    "the bahamas":"Bahamas",
+    "gambia":"Gambia",
+    "the gambia":"Gambia",
+    "cape verde":"Cabo Verde",
+    "swaziland":"Eswatini",
+    "burma":"Myanmar",
+    "lao pdr":"Laos",
+    "north korea":"North Korea",
+    "democratic peoples republic of korea":"North Korea",
+    "south korea":"South Korea",
+    "republic of korea":"South Korea",
+    "macedonia":"North Macedonia",
+    "republic of macedonia":"North Macedonia",
+    "moldavia":"Moldova",
+    "micronesia federated states of":"Micronesia",
+    "federated states of micronesia":"Micronesia",
+    "palestinian territories":"Palestine",
+    "state of palestine":"Palestine",
+    "russian federation":"Russia",
+    "venezuela bolivarian republic":"Venezuela",
+    "bolivia plurinational state":"Bolivia",
+    "iran islamic republic":"Iran",
+    "syria arab republic":"Syria",
+    "tanzania united republic":"Tanzania",
+    "vietnam":"Vietnam",
+    "timor leste":"Timor-Leste",
+    "east timor":"Timor-Leste",
+    "brunei darussalam":"Brunei",
+    "vatican":"Vatican City",
+    "holy see":"Vatican City",
+    "kosovo republic":"Kosovo",
+    "taiwan province of china":"Taiwan"
+  };
+  function resolveCountry(value) {
+    const normalized = normalizeCountryText(value);
+    const alias = Object.entries(COUNTRY_NAME_ALIASES).find(([key]) => normalizeCountryText(key) === normalized)?.[1];
+    return countryByNormalizedName.get(normalizeCountryText(alias || value)) || null;
+  }
+  function canonicalCountryName(value) { return resolveCountry(value)?.name || String(value || "").trim(); }
+
   // ==========================================
   // GAME SETUP
   // ==========================================
@@ -879,9 +963,7 @@ Taiwan|TW
     const feedback = document.getElementById("feedback");
     const countryName = input.value.trim();
 
-    const country = countries.find(country =>
-      country.name.toLowerCase() === countryName.toLowerCase()
-    );
+    const country = resolveCountry(countryName);
 
     if (!country) {
       feedback.textContent = "Please enter a country from the list.";
@@ -1130,7 +1212,7 @@ if (mapLayer) {
   }
   async function lockAdmin(){adminUnlocked=false;if(borderlessSupabaseClient)await borderlessSupabaseClient.auth.signOut();document.getElementById("adminLogin").hidden=false;document.getElementById("adminWorkspace").hidden=true;document.getElementById("adminPassword").value="";}
   function showAdminMessage(msg){const el=document.getElementById("adminMessage");if(el)el.textContent=msg;}
-  function puzzleFromRow(row){return {number:Number(row.number),rule:row.rule,yesCountries:row.yes_countries||[],starterYes:row.starter_yes,starterNo:row.starter_no,status:row.published?"Published":"Draft",dailyDate:row.daily_date||"",hint:row.hint||""};}
+  function puzzleFromRow(row){return {number:Number(row.number),rule:row.rule,yesCountries:(row.yes_countries||[]).map(canonicalCountryName),starterYes:canonicalCountryName(row.starter_yes),starterNo:canonicalCountryName(row.starter_no),status:row.published?"Published":"Draft",dailyDate:row.daily_date||"",hint:row.hint||""};}
   async function loadCloudPuzzles(){
     if(!borderlessSupabaseClient){console.warn("Supabase library unavailable; cloud puzzles skipped.");return;}
     const {data,error}=await borderlessSupabaseClient.from("borderless_puzzles").select("number,rule,yes_countries,starter_yes,starter_no,published,created_at,daily_date,hint").eq("published",true).order("number");
@@ -1313,7 +1395,7 @@ if (mapLayer) {
       makeGuess();
     }
   });
-const MAP_ALIASES = {"Republic of the Congo":"Congo", "Dem. Rep. Congo":"Democratic Republic of the Congo", "Central African Rep.":"Central African Republic", "Central African Rep":"Central African Republic", "Antigua and Barb.":"Antigua and Barbuda", "Antigua and Barb":"Antigua and Barbuda", "Antigua & Barb.":"Antigua and Barbuda", "Czech Republic":"Czechia", "Türkiye":"Turkey", "United States of America":"United States", "Ivory Coast":"Côte d'Ivoire", "Cote d'Ivoire":"Côte d'Ivoire"};
+const MAP_ALIASES = {"Republic of the Congo":"Congo", "Dem. Rep. Congo":"Democratic Republic of the Congo", "Central African Rep.":"Central African Republic", "Central African Rep":"Central African Republic", "Antigua and Barb.":"Antigua and Barbuda", "Antigua and Barb":"Antigua and Barbuda", "Antigua & Barb.":"Antigua and Barbuda", "Czech Republic":"Czechia", "Türkiye":"Turkey", "United States of America":"United States", "Ivory Coast":"Côte d'Ivoire", "Cote d'Ivoire":"Côte d'Ivoire", "S. Sudan":"South Sudan", "S Sudan":"South Sudan", "São Tomé and Príncipe":"Sao Tome and Principe", "Sao Tome & Principe":"Sao Tome and Principe", "St. Tome and Principe":"Sao Tome and Principe", "St Tome and Principe":"Sao Tome and Principe", "Congo (Brazzaville)":"Congo", "Congo (Kinshasa)":"Democratic Republic of the Congo", "The Gambia":"Gambia", "The Bahamas":"Bahamas", "W. Sahara":"Western Sahara"};
 if(!window.L){document.getElementById('worldMap').innerHTML='<div style="padding:18px;color:#f0a0a0">Map library failed to load. Reload the page while connected to the internet.</div>';console.error('Leaflet library missing');}
 else {
 const map = L.map('worldMap', {
@@ -1338,8 +1420,14 @@ fetch('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geo
             },
 
             onEachFeature: function(feature, layer) {
-                const rawName = feature.properties.NAME || feature.properties.ADMIN || 'Unknown country';
-                const name = MAP_ALIASES[rawName] || rawName;
+                const properties = feature.properties || {};
+                // Prefer the map's ISO country code: display-name fields vary by
+                // dataset (for example, "S. Sudan" vs "South Sudan").
+                const rawName = properties.ADMIN || properties.NAME || properties.NAME_LONG || 'Unknown country';
+                const isoCode = String(properties.ISO_A2 || properties.ISO_A2_EH || '').toUpperCase();
+                const countryFromCode = countryByCode.get(isoCode);
+                const resolvedMapCountry = countryFromCode || resolveCountry(MAP_ALIASES[rawName] || rawName);
+                const name = resolvedMapCountry ? resolvedMapCountry.name : (MAP_ALIASES[rawName] || canonicalCountryName(rawName));
                 mapCountryLayers[name] = layer;
 
                 layer.bindTooltip(name, {
